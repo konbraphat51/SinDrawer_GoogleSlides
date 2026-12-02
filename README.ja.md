@@ -89,6 +89,15 @@ pnpm install
    pnpm exec clasp login
    ```
 
+3. 「Select what clasp can access」画面では、最低限次の項目だけチェックすれば十分です。
+
+   | 権限                                                                                         | 必要な場面                                                                   |
+   | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+   | **Create and update Google Apps Script projects**（見えない場合は下にスクロール）            | 常に必要: `pnpm push:gas` がプロジェクトのファイルを読み取って置き換えるため |
+   | **See, edit, create, and delete only the specific Google Drive files you use with this app** | `clasp create-script` で新しいプレゼンテーションを作る場合のみ               |
+
+   ほかの項目（Drive ファイルの情報、Google API サービスの構成、Google Cloud のデータ、ウェブアプリの公開、ログの閲覧、デプロイ）は、この手順では使わない clasp コマンド用です。clasp はどの項目が許可されたかを確認しないため、ログイン自体はどちらでも成功します。足りない権限は、それを使うコマンドの実行時に権限エラーとして初めて分かります。あとから追加するには `pnpm exec clasp logout` の後に `pnpm exec clasp login` をやり直します。
+
 ### 2. プレゼンテーションのスクリプトプロジェクトを選ぶ
 
 スクリプト付きの新しいプレゼンテーションを作る場合:
