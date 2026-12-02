@@ -30,12 +30,7 @@ export function computeSizeOutput(widthOutput: number, ratioAspect: number): Siz
  * @param seed - Random seed, usually derived from the slide title.
  * @param sizeOutput - Pixel size of the output image.
  */
-export function renderBackground(
-  context: Context2D,
-  settings: Settings,
-  seed: number,
-  sizeOutput: Size,
-): void {
+export function renderBackground(context: Context2D, settings: Settings, seed: number, sizeOutput: Size): void {
   const scale = sizeOutput.width / WIDTH_LOGICAL
   const sizeLogical: Size = { width: WIDTH_LOGICAL, height: sizeOutput.height / scale }
 

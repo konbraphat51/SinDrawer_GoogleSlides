@@ -1,11 +1,6 @@
 <!-- Compact UI language selector. -->
 <template>
-  <select
-    class="select"
-    :aria-label="translate('labelLanguage')"
-    :value="modelValue"
-    @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
-  >
+  <select class="select" :aria-label="translate('labelLanguage')" :value="modelValue" @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value)">
     <option value="auto">{{ translate("languageAuto") }}</option>
     <option v-for="language in languages" :key="language" :value="language">
       {{ NAMES_LANGUAGE[language] }}
@@ -16,7 +11,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue"
 import { useTranslate } from "../Services/InjectionTranslator"
-import { LANGUAGES, NAMES_LANGUAGE, type PreferenceLanguage } from "../Services/Translator"
+import { LANGUAGES, NAMES_LANGUAGE, type PreferenceLanguage } from "../../Shared/Translator"
 
 export default defineComponent({
   name: "SelectLanguage",

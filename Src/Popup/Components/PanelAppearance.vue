@@ -1,44 +1,13 @@
 <!-- Controls for the shape and colors of the wave. Emits partial settings updates. -->
 <template>
   <SectionPanel :title="translate('sectionAppearance')">
-    <SelectPlacement
-      :model-value="settings.placement"
-      @update:model-value="$emit('patch', { placement: $event })"
-    />
-    <FieldNumber
-      :label="translate(preset.axis === 'x' ? 'labelAxisX' : 'labelAxisY')"
-      :model-value="settings.rateAxisByPlacement[settings.placement] * 100"
-      :min="0"
-      :max="100"
-      :step="0.1"
-      :decimals="1"
-      @update:model-value="patchRateAxis"
-    />
-    <FieldNumber
-      :label="translate('labelAmplitudeMax')"
-      :model-value="settings.amplitudeMax"
-      :min="AMPLITUDE_MAX_MIN"
-      :step="1"
-      @update:model-value="$emit('patch', { amplitudeMax: $event })"
-    />
-    <FieldColor
-      :label="translate('labelColorWave')"
-      :model-value="settings.colorWave"
-      @update:model-value="$emit('patch', { colorWave: $event })"
-    />
+    <SelectPlacement :model-value="settings.placement" @update:model-value="$emit('patch', { placement: $event })" />
+    <FieldNumber :label="translate(preset.axis === 'x' ? 'labelAxisX' : 'labelAxisY')" :model-value="settings.rateAxisByPlacement[settings.placement] * 100" :min="0" :max="100" :step="0.1" :decimals="1" @update:model-value="patchRateAxis" />
+    <FieldNumber :label="translate('labelAmplitudeMax')" :model-value="settings.amplitudeMax" :min="AMPLITUDE_MAX_MIN" :step="1" @update:model-value="$emit('patch', { amplitudeMax: $event })" />
+    <FieldColor :label="translate('labelColorWave')" :model-value="settings.colorWave" @update:model-value="$emit('patch', { colorWave: $event })" />
     <div class="row">
-      <FieldColor
-        class="row__grow"
-        :label="translate('labelColorBackground')"
-        :model-value="settings.colorBackground"
-        :disabled="settings.isBackgroundTransparent"
-        @update:model-value="$emit('patch', { colorBackground: $event })"
-      />
-      <FieldCheckbox
-        :label="translate('labelTransparent')"
-        :model-value="settings.isBackgroundTransparent"
-        @update:model-value="$emit('patch', { isBackgroundTransparent: $event })"
-      />
+      <FieldColor class="row__grow" :label="translate('labelColorBackground')" :model-value="settings.colorBackground" :disabled="settings.isBackgroundTransparent" @update:model-value="$emit('patch', { colorBackground: $event })" />
+      <FieldCheckbox :label="translate('labelTransparent')" :model-value="settings.isBackgroundTransparent" @update:model-value="$emit('patch', { isBackgroundTransparent: $event })" />
     </div>
   </SectionPanel>
 </template>

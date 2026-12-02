@@ -4,7 +4,7 @@
 
 ## Overview
 
-The extension is a Manifest V3 Chrome extension with two runtime contexts:
+The project ships the same UI and drawing code in two hosts: a Manifest V3 Chrome extension, and an Apps Script sidebar (see [Apps Script version](#apps-script-version-srcappsscript)). The extension has two runtime contexts:
 
 | Context        | Entry                             | Responsibility                                                   |
 | -------------- | --------------------------------- | ---------------------------------------------------------------- |
@@ -18,9 +18,10 @@ Src/
   Core/        Pure algorithm ported from SinDrawer (no DOM, no chrome.*)
   Slides/      Google Slides / Drive integration (depends on Core, injected token provider)
   Background/  Service worker: composition root, chrome.identity, message dispatch
-  Shared/      Message contract, error type, OffscreenCanvas renderer
-  Popup/       Vue popup: App.vue, Components/, Services/, Models/, Styles/
-BuildTools/    Manifest generation used by vite.config.ts
+  Shared/      Message contract, error type, OffscreenCanvas renderer, Translator, seed grouping
+  Popup/       Vue UI shared by both hosts: App.vue, Components/, Services/, Models/, Styles/
+  AppsScript/  Apps Script version: Server/ (Code.js), Sidebar/ (bridge, entry), Shared/ (contract)
+BuildTools/    Manifest generation used by vite.config.ts and vite.config.gas.ts
 Public/        Static files copied as-is: _locales/, Icons/
 Scripts/       Dev scripts (icon generator)
 Tests/         Vitest unit tests mirroring Src/
@@ -186,6 +187,80 @@ sequenceDiagram
 
 If any upload fails, the remaining uploads are allowed to finish (`Promise.allSettled`) and every staged file is deleted, so no public file is left behind.
 
+## Apps Script version (`Src/AppsScript`)
+
+The same Vue UI also runs as a Google Slides sidebar. `App.vue` receives its host as a `BridgeExtension` prop, so only the bridge differs:
+
+| Part                 | Entry                                     | Responsibility                                                                               |
+| -------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Sidebar (Vue 3)      | `Src/AppsScript/Sidebar/Main.ts`          | Same `App.vue` with `BridgeAppsScript`; renders PNGs with `OffscreenCanvas`                  |
+| Server (Apps Script) | `Src/AppsScript/Server/Main.ts`           | Menu (`onOpen`), opening the sidebar, reading slides and setting backgrounds via `SlidesApp` |
+| Contract             | `Src/AppsScript/Shared/ContractServer.ts` | `ServerAppsScript`: the functions the sidebar may call through `google.script.run`           |
+
+```mermaid
+classDiagram
+  direction LR
+  class BridgeExtension {
+    <<interface>>
+  }
+  class BridgeAppsScript {
+    +intervalPollContextMs = 3000
+    +fetchContextSlide()
+    +applyBackground(request)
+  }
+  class CallerServer {
+    <<function type>>
+  }
+  class ServerAppsScript {
+    <<interface>>
+    +getContextSlide() ContextSlide
+    +listSlidesTarget(scope) TargetsApply
+    +setBackgroundImage(slideIds, pngBase64) number
+  }
+  BridgeExtension <|.. BridgeAppsScript
+  BridgeAppsScript --> CallerServer
+  BridgeAppsScript --> RendererImage
+  BridgeAppsScript ..> groupSlideIdsBySeed
+  CallerServer ..> ServerAppsScript : google.script.run
+  ServerAppsScript <|.. ServerMain
+  ServerMain ..> ReaderPresentation
+  ServerMain ..> SetterBackground
+```
+
+```mermaid
+sequenceDiagram
+  participant SB as Sidebar (BridgeAppsScript)
+  participant GS as Apps Script (Code.js)
+  participant SA as SlidesApp
+
+  SB->>GS: listSlidesTarget(scope)
+  GS->>SA: selection / slides / titles / page size
+  GS-->>SB: slides {objectId, title}, ratioAspect
+  SB->>SB: groupSlideIdsBySeed
+  loop each distinct seed
+    SB->>SB: renderPng → base64
+    SB->>GS: setBackgroundImage(slideIds, pngBase64)
+    GS->>GS: validate, Utilities.newBlob
+    GS->>SA: slide.getBackground().setPictureFill(blob)
+  end
+  GS-->>SB: count per call → countApplied
+```
+
+- **No public file**: `setPictureFill` accepts a blob, so nothing is uploaded to Drive or shared, unlike the extension.
+- **Minimal scopes**: `presentations.currentonly` and `script.container.ui` only.
+- **Rendering in the browser**: Apps Script has no canvas, so the sidebar renders; the server validates the slide IDs and base64 it receives.
+- **Following the editor**: the sidebar stays open while the user changes slides, so `App.vue` re-reads the context every `intervalPollContextMs` (3 s). The extension popup uses `null` (no polling).
+- **Shared logic**: seed grouping (`Src/Shared/GroupingSeed.ts`) and localization (`Src/Shared/Translator.ts`) are used by both versions; the server localizes the menu with `Session.getActiveUserLocale()`.
+
+### Apps Script build
+
+`vite.config.gas.ts` runs twice (`pnpm build:gas`):
+
+- `--mode sidebar`: `vite-plugin-singlefile` inlines the Vue app, CSS and logo into `distGas/Sidebar.html`, because `HtmlService.createHtmlOutputFromFile` serves one file.
+- `--mode server`: bundles `Server/Main.ts` as an IIFE into `distGas/Code.js`. The `sindrawer-apps-script-globals` plugin appends a top-level `function name() {...}` wrapper for each export, because Apps Script only finds triggers and `google.script.run` targets declared at the top level. It also emits `appsscript.json` from `BuildTools/ManifestAppsScriptBuilder.ts`.
+
+`clasp push` (`pnpm push:gas`) uploads `distGas/` as set in the git-ignored `.clasp.json`.
+
 ## Build
 
 `vite.config.ts` builds the popup HTML and the module service worker in one Rollup build. The `sindrawer-manifest` plugin generates `dist/manifest.json` from `BuildTools/ManifestBuilder.ts`, injecting:
@@ -196,4 +271,4 @@ If any upload fails, the remaining uploads are allowed to finish (`Promise.allSe
 
 ## Localization
 
-`Public/_locales/{en,ja}/messages.json` are the single source of text. Chrome uses them for the extension name and description. The popup bundles both files through `Translator`, so the language can be switched at runtime without reloading the extension. `Tests/Popup/Translator.test.ts` makes sure both catalogs have the same keys.
+`Public/_locales/{en,ja}/messages.json` are the single source of text. Chrome uses them for the extension name and description. The popup bundles both files through `Translator`, so the language can be switched at runtime without reloading the extension. `Tests/Shared/Translator.test.ts` makes sure both catalogs have the same keys.

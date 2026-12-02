@@ -1,6 +1,6 @@
-// Localizes popup text from the extension's _locales files, with a runtime language override.
-import messagesEn from "../../../Public/_locales/en/messages.json"
-import messagesJa from "../../../Public/_locales/ja/messages.json"
+// Localizes UI text from the extension's _locales files, with a runtime language override.
+import messagesEn from "../../Public/_locales/en/messages.json"
+import messagesJa from "../../Public/_locales/ja/messages.json"
 
 /** Languages the UI is translated into. */
 export const LANGUAGES = ["en", "ja"] as const

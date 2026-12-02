@@ -1,23 +1,12 @@
 <!-- Chooses whether the seed comes from slide titles or from custom text. -->
 <template>
   <SectionPanel :title="translate('sectionSeed')">
-    <FieldCheckbox
-      :label="translate('labelUseSlideTitle')"
-      :model-value="isUsingSlideTitle && isTitleAvailable"
-      :disabled="!isTitleAvailable"
-      @update:model-value="$emit('update:isUsingSlideTitle', $event)"
-    />
+    <FieldCheckbox :label="translate('labelUseSlideTitle')" :model-value="isUsingSlideTitle && isTitleAvailable" :disabled="!isTitleAvailable" @update:model-value="$emit('update:isUsingSlideTitle', $event)" />
     <p v-if="isUsingSlideTitle && isTitleAvailable" class="info">
       {{ textInfoTitle }}<br />
       <span class="info__sub">{{ translate("infoAllSlidesSeed") }}</span>
     </p>
-    <FieldText
-      v-else
-      :label="translate('labelSeedText')"
-      :placeholder="translate('placeholderSeedText')"
-      :model-value="textSeedCustom"
-      @update:model-value="$emit('update:textSeedCustom', $event)"
-    />
+    <FieldText v-else :label="translate('labelSeedText')" :placeholder="translate('placeholderSeedText')" :model-value="textSeedCustom" @update:model-value="$emit('update:textSeedCustom', $event)" />
   </SectionPanel>
 </template>
 
@@ -48,9 +37,7 @@ export default defineComponent({
     },
     textInfoTitle(): string {
       const title = this.context?.titleCurrent ?? ""
-      return title === ""
-        ? this.translate("infoSlideUntitled")
-        : this.translate("infoSlideCurrent", [title])
+      return title === "" ? this.translate("infoSlideUntitled") : this.translate("infoSlideCurrent", [title])
     },
   },
 })

@@ -48,12 +48,7 @@ export function scalePlotsToAmplitude(plots: readonly number[], amplitudeMax: nu
  * @param direction - Direction of the baseline; normalized internally.
  * @param size - Canvas bounds.
  */
-export function projectPlotsAlongVector(
-  plots: readonly number[],
-  start: Point,
-  direction: Point,
-  size: Size,
-): Point[] {
+export function projectPlotsAlongVector(plots: readonly number[], start: Point, direction: Point, size: Size): Point[] {
   // same formula as the original (not Math.hypot) to stay bit-exact
   const norm = (direction[0] ** 2 + direction[1] ** 2) ** 0.5
   const directionX = direction[0] / norm

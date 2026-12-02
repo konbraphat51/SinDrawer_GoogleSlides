@@ -9,10 +9,7 @@ const PREFIX_CLIENT_UNCONFIGURED = "UNCONFIGURED"
 export class ProviderTokenChrome implements ProviderToken {
   async getToken(isInteractive: boolean): Promise<string> {
     if (isOauthUnconfigured()) {
-      throw new ErrorApplication(
-        "oauthUnconfigured",
-        "Set GOOGLE_OAUTH_CLIENT_ID in .env and rebuild the extension.",
-      )
+      throw new ErrorApplication("oauthUnconfigured", "Set GOOGLE_OAUTH_CLIENT_ID in .env and rebuild the extension.")
     }
 
     try {
@@ -22,10 +19,7 @@ export class ProviderTokenChrome implements ProviderToken {
       }
       return result.token
     } catch (error) {
-      throw new ErrorApplication(
-        "notAuthorized",
-        error instanceof Error ? error.message : String(error),
-      )
+      throw new ErrorApplication("notAuthorized", error instanceof Error ? error.message : String(error))
     }
   }
 

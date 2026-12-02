@@ -41,28 +41,16 @@ const PATTERN_COLOR = /^#[0-9a-fA-F]{6}$/
  * @param source - Data such as values read back from storage.
  */
 export function normalizeSettings(source: unknown): Settings {
-  const record = (typeof source === "object" && source !== null ? source : {}) as Record<
-    string,
-    unknown
-  >
+  const record = (typeof source === "object" && source !== null ? source : {}) as Record<string, unknown>
 
   return {
     colorWave: normalizeColor(record.colorWave, SETTINGS_DEFAULT.colorWave),
     placement: isPlacement(record.placement) ? record.placement : SETTINGS_DEFAULT.placement,
     rateAxisByPlacement: normalizeRatesAxis(record.rateAxisByPlacement),
-    amplitudeMax: Math.max(
-      AMPLITUDE_MAX_MIN,
-      convertToFiniteNumber(record.amplitudeMax, SETTINGS_DEFAULT.amplitudeMax),
-    ),
+    amplitudeMax: Math.max(AMPLITUDE_MAX_MIN, convertToFiniteNumber(record.amplitudeMax, SETTINGS_DEFAULT.amplitudeMax)),
     colorBackground: normalizeColor(record.colorBackground, SETTINGS_DEFAULT.colorBackground),
     isBackgroundTransparent: record.isBackgroundTransparent === true,
-    widthOutput: Math.round(
-      clamp(
-        convertToFiniteNumber(record.widthOutput, SETTINGS_DEFAULT.widthOutput),
-        WIDTH_OUTPUT_MIN,
-        WIDTH_OUTPUT_MAX,
-      ),
-    ),
+    widthOutput: Math.round(clamp(convertToFiniteNumber(record.widthOutput, SETTINGS_DEFAULT.widthOutput), WIDTH_OUTPUT_MIN, WIDTH_OUTPUT_MAX)),
   }
 }
 
@@ -89,10 +77,7 @@ function createRatesAxisDefault(): Record<Placement, number> {
 }
 
 function normalizeRatesAxis(source: unknown): Record<Placement, number> {
-  const record = (typeof source === "object" && source !== null ? source : {}) as Record<
-    string,
-    unknown
-  >
+  const record = (typeof source === "object" && source !== null ? source : {}) as Record<string, unknown>
   const rates = createRatesAxisDefault()
   for (const placement of PLACEMENTS) {
     rates[placement] = clamp(convertToFiniteNumber(record[placement], rates[placement]), 0, 1)

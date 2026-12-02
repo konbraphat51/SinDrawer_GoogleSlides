@@ -2,10 +2,7 @@
 <template>
   <label class="field">
     <span>{{ translate("labelPlacement") }}</span>
-    <select
-      :value="modelValue"
-      @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value as Placement)"
-    >
+    <select :value="modelValue" @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value as Placement)">
       <option v-for="placement in placements" :key="placement" :value="placement">
         {{ translate(KEYS_LABEL[placement]) }}
       </option>
@@ -17,7 +14,7 @@
 import { defineComponent, type PropType } from "vue"
 import { PLACEMENTS, type Placement } from "../../Core/Placement"
 import { useTranslate } from "../Services/InjectionTranslator"
-import type { KeyMessage } from "../Services/Translator"
+import type { KeyMessage } from "../../Shared/Translator"
 
 const KEYS_LABEL: Record<Placement, KeyMessage> = {
   rightFill: "placementRightFill",

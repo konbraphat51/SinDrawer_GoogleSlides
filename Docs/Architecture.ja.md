@@ -4,7 +4,7 @@
 
 ## 概要
 
-Manifest V3 の Chrome 拡張機能で、2 つの実行コンテキストがあります。
+同じ UI と描画コードを 2 つのホストで提供します。Manifest V3 の Chrome 拡張機能と、Apps Script のサイドバーです（[Apps Script 版](#apps-script-版-srcappsscript) を参照）。拡張機能には 2 つの実行コンテキストがあります。
 
 | コンテキスト         | エントリ                          | 役割                                                                 |
 | -------------------- | --------------------------------- | -------------------------------------------------------------------- |
@@ -18,9 +18,10 @@ Src/
   Core/        SinDrawer から移植した純粋なアルゴリズム（DOM・chrome.* 非依存）
   Slides/      Google Slides / Drive 連携（Core に依存、トークン提供元は注入）
   Background/  Service Worker: コンポジションルート、chrome.identity、メッセージ振り分け
-  Shared/      メッセージ契約、エラー型、OffscreenCanvas レンダラ
-  Popup/       Vue ポップアップ: App.vue、Components/、Services/、Models/、Styles/
-BuildTools/    vite.config.ts が使う manifest 生成
+  Shared/      メッセージ契約、エラー型、OffscreenCanvas レンダラ、Translator、シードのグルーピング
+  Popup/       両ホスト共通の Vue UI: App.vue、Components/、Services/、Models/、Styles/
+  AppsScript/  Apps Script 版: Server/（Code.js）、Sidebar/（ブリッジ、エントリ）、Shared/（契約）
+BuildTools/    vite.config.ts と vite.config.gas.ts が使う manifest 生成
 Public/        そのままコピーされる静的ファイル: _locales/、Icons/
 Scripts/       開発用スクリプト（アイコン生成）
 Tests/         Src/ と同じ構成の Vitest ユニットテスト
@@ -186,6 +187,80 @@ sequenceDiagram
 
 アップロードが 1 つでも失敗した場合、残りのアップロードは完了を待ち（`Promise.allSettled`）、作成したファイルはすべて削除します。公開状態のファイルは残りません。
 
+## Apps Script 版 (`Src/AppsScript`)
+
+同じ Vue UI が Google スライドのサイドバーとしても動きます。`App.vue` はホストを `BridgeExtension` 型の prop として受け取るので、違うのはブリッジだけです。
+
+| 部分                   | エントリ                                  | 役割                                                                                  |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| サイドバー (Vue 3)     | `Src/AppsScript/Sidebar/Main.ts`          | `BridgeAppsScript` を渡した同じ `App.vue`。`OffscreenCanvas` で PNG を描画            |
+| サーバー (Apps Script) | `Src/AppsScript/Server/Main.ts`           | メニュー (`onOpen`)、サイドバーの表示、`SlidesApp` によるスライドの読み取りと背景設定 |
+| 契約                   | `Src/AppsScript/Shared/ContractServer.ts` | `ServerAppsScript`: サイドバーが `google.script.run` で呼べる関数                     |
+
+```mermaid
+classDiagram
+  direction LR
+  class BridgeExtension {
+    <<interface>>
+  }
+  class BridgeAppsScript {
+    +intervalPollContextMs = 3000
+    +fetchContextSlide()
+    +applyBackground(request)
+  }
+  class CallerServer {
+    <<function type>>
+  }
+  class ServerAppsScript {
+    <<interface>>
+    +getContextSlide() ContextSlide
+    +listSlidesTarget(scope) TargetsApply
+    +setBackgroundImage(slideIds, pngBase64) number
+  }
+  BridgeExtension <|.. BridgeAppsScript
+  BridgeAppsScript --> CallerServer
+  BridgeAppsScript --> RendererImage
+  BridgeAppsScript ..> groupSlideIdsBySeed
+  CallerServer ..> ServerAppsScript : google.script.run
+  ServerAppsScript <|.. ServerMain
+  ServerMain ..> ReaderPresentation
+  ServerMain ..> SetterBackground
+```
+
+```mermaid
+sequenceDiagram
+  participant SB as サイドバー (BridgeAppsScript)
+  participant GS as Apps Script (Code.js)
+  participant SA as SlidesApp
+
+  SB->>GS: listSlidesTarget(scope)
+  GS->>SA: 選択中スライド / スライド一覧 / タイトル / ページサイズ
+  GS-->>SB: slides {objectId, title}, ratioAspect
+  SB->>SB: groupSlideIdsBySeed
+  loop シードごと
+    SB->>SB: renderPng → base64
+    SB->>GS: setBackgroundImage(slideIds, pngBase64)
+    GS->>GS: 検証、Utilities.newBlob
+    GS->>SA: slide.getBackground().setPictureFill(blob)
+  end
+  GS-->>SB: 呼び出しごとの件数 → countApplied
+```
+
+- **公開ファイルなし**: `setPictureFill` は Blob を受け付けるため、拡張機能と違って Drive へのアップロードや共有を行いません。
+- **最小限のスコープ**: `presentations.currentonly` と `script.container.ui` のみです。
+- **ブラウザで描画**: Apps Script にはキャンバスがないため、サイドバーで描画します。サーバーは受け取ったスライド ID と base64 を検証します。
+- **エディタへの追従**: ユーザーがスライドを切り替えてもサイドバーは開いたままなので、`App.vue` は `intervalPollContextMs`（3 秒）ごとにコンテキストを読み直します。拡張機能のポップアップは `null`（ポーリングなし）です。
+- **共通ロジック**: シードのグルーピング (`Src/Shared/GroupingSeed.ts`) とローカライズ (`Src/Shared/Translator.ts`) は両方の形態で使います。サーバーは `Session.getActiveUserLocale()` でメニューをローカライズします。
+
+### Apps Script 版のビルド
+
+`vite.config.gas.ts` を 2 回実行します（`pnpm build:gas`）。
+
+- `--mode sidebar`: `HtmlService.createHtmlOutputFromFile` は 1 ファイルしか配信しないため、`vite-plugin-singlefile` で Vue アプリ・CSS・ロゴを `distGas/Sidebar.html` にインライン化します。
+- `--mode server`: `Server/Main.ts` を IIFE として `distGas/Code.js` にバンドルします。Apps Script はトップレベルで宣言された関数しかトリガーや `google.script.run` の呼び出し先として認識しないため、`sindrawer-apps-script-globals` プラグインが export ごとにトップレベルの `function name() {...}` ラッパーを追記します。また `BuildTools/ManifestAppsScriptBuilder.ts` から `appsscript.json` を出力します。
+
+`clasp push`（`pnpm push:gas`）が、git 管理外の `.clasp.json` の設定に従って `distGas/` をアップロードします。
+
 ## ビルド
 
 `vite.config.ts` は、ポップアップ HTML とモジュール形式の Service Worker を 1 回の Rollup ビルドで生成します。`sindrawer-manifest` プラグインが `BuildTools/ManifestBuilder.ts` から `dist/manifest.json` を生成し、次の値を埋め込みます。
@@ -196,4 +271,4 @@ sequenceDiagram
 
 ## ローカライズ
 
-`Public/_locales/{en,ja}/messages.json` が UI テキストの唯一の定義元です。Chrome は拡張機能の名前と説明に、これらのファイルを使います。ポップアップは `Translator` で両方のファイルをバンドルしており、拡張機能を再読み込みせずに言語を切り替えられます。`Tests/Popup/Translator.test.ts` で両カタログのキーが一致することを確認しています。
+`Public/_locales/{en,ja}/messages.json` が UI テキストの唯一の定義元です。Chrome は拡張機能の名前と説明に、これらのファイルを使います。ポップアップは `Translator` で両方のファイルをバンドルしており、拡張機能を再読み込みせずに言語を切り替えられます。`Tests/Shared/Translator.test.ts` で両カタログのキーが一致することを確認しています。

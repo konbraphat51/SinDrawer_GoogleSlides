@@ -41,21 +41,11 @@ function Func(x: number, sins: Sin[]) {
   return value
 }
 
-function MakeSinsRandomly(
-  textSeed: number,
-  amount: number,
-  aw: number,
-  am: number,
-  vw: number,
-  vm: number,
-  pm: number,
-) {
+function MakeSinsRandomly(textSeed: number, amount: number, aw: number, am: number, vw: number, vm: number, pm: number) {
   const sins = []
   const random = new Random(textSeed)
   for (let i = 0; i < amount; i++) {
-    sins.push(
-      new Sin(random.nextFloat() * aw + am, random.nextFloat() * vw + vm, random.nextFloat() * pm),
-    )
+    sins.push(new Sin(random.nextFloat() * aw + am, random.nextFloat() * vw + vm, random.nextFloat() * pm))
   }
   return sins
 }
@@ -68,30 +58,14 @@ function ScalePlots(plots: number[], max: number) {
   return plots.map((p) => p * scale)
 }
 
-function PlotFlat(
-  seed: number,
-  sinN: number,
-  plotN: number,
-  aw: number,
-  am: number,
-  vw: number,
-  vm: number,
-  pm: number,
-  max: number,
-) {
+function PlotFlat(seed: number, sinN: number, plotN: number, aw: number, am: number, vw: number, vm: number, pm: number, max: number) {
   const sins = MakeSinsRandomly(seed, sinN, aw, am, vw, vm, pm)
   const plotted = []
   for (let i = 0; i < plotN; i++) plotted.push(Func(i, sins))
   return ScalePlots(plotted, max)
 }
 
-function PlotByVector(
-  start: number[],
-  direction: number[],
-  plots: number[],
-  RIGHT: number,
-  BOTTOM: number,
-) {
+function PlotByVector(start: number[], direction: number[], plots: number[], RIGHT: number, BOTTOM: number) {
   const n = (direction[0]! ** 2 + direction[1]! ** 2) ** 0.5
   const dx = direction[0]! / n
   const dy = direction[1]! / n
@@ -111,14 +85,7 @@ function PlotByVector(
 }
 
 /** Returns the vertex list the original Draw() would draw for the given inputs. */
-export function drawOriginal(
-  seed: number,
-  position: string,
-  RIGHT: number,
-  DOWN: number,
-  axisPositionRate: number,
-  maxAmplitude: number,
-): { points: number[][]; isFilled: boolean } {
+export function drawOriginal(seed: number, position: string, RIGHT: number, DOWN: number, axisPositionRate: number, maxAmplitude: number): { points: number[][]; isFilled: boolean } {
   const UP = 0
   const LEFT = 0
   const plotN = Math.ceil((RIGHT ** 2 + DOWN ** 2) ** 0.5) + 16

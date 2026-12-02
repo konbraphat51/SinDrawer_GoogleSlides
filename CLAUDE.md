@@ -1,20 +1,22 @@
-# CLAUDE.md
+# CLAUDE.md v1.3.
+
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/02). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
 
 ## User Requests
 
 - Write SOLID, readable, and maintainable code
 - Put system documents in `/Docs/`, research notes (if user ordered you to research) in `/ResearchNotes/`
 - Write comments in English
-    - Comments should be concise. Should be only single line per topic.
-        - There is NO need to leave comments for each code update.
-            - ex: "This code is left because of..."
-            - ex: "This code is deleted because of..."
-        - Be aware if the code readers would prefer to read your comments, or it is just noise for them.
-    - Write comments for the responsibility of the file itself at the top
-    - Write comments for each public class/method/variable
-        - If Python, write in docstring format
-        - If C#, write in XML format
-        - If TypeScript, write in TSDoc format
+  - Comments should be concise. Should be only single line per topic.
+    - There is NO need to leave comments for each code update.
+      - ex: "This code is left because of..."
+      - ex: "This code is deleted because of..."
+    - Be aware if the code readers would prefer to read your comments, or it is just noise for them.
+  - Write comments for the responsibility of the file itself at the top
+  - Write comments for each public class/method/variable
+    - If Python, write in docstring format
+    - If C#, write in XML format
+    - If TypeScript, write in TSDoc format
 
 ```python:sample.py
 def transcribe(
@@ -49,28 +51,31 @@ def transcribe(
     return TranscriptionResult(transcriptions)
 ```
 
-- Prepare English and Japanese versions for all system documents.
-    - Make English version as the primary version, and Japanese version as the secondary version.
-        - ex: `README.md` (English) and `README.ja.md` (Japanese)
+- Prepare English and Japanese versions for all documents for humans to read.
+  - Make English version as the primary version, and Japanese version as the secondary version.
+    - ex: `README.md` (English) and `README.ja.md` (Japanese)
+  - Documents only for AI agents does not require Japanese version.
 
 - For research notes (if ordered), only either language is allowed. Match with the language of the user prompt.
-    - Files in `/ResearchNotes` created by Claude must start from `YYYYMMDD_` prefix.
+  - Files in `/ResearchNotes` created by Claude must start from `YYYYMMDD_` prefix.
 - all in-UI text should be in English by default, but support Japanese localization.
 - Everytime updated the code, check all documents and update them if necessary.
 - Debug the frontend by yourself
 - Make granular commits for each unit of implementation. One commit per small, self-contained unit. Do not bundle a whole subsystem into one commit. Commit each unit as soon as its checks pass.
-    - Set Angular Conventional commit message prefixes.
-        - For update in `/ResearchNotes/`, set prefix as `resn:`
+  - Set Angular Conventional commit message prefixes.
+    - For update in `/ResearchNotes/`, set prefix as `resn:`
+  - You are allowed to run `git commit` without user's permission. But do not `git push` without user's permission.
+    - But if you are in cloud environment (ex: Claude Code Cloud), you are always allowed to push. In this case, you must also create a PR in the GitHub repository.
 - If you use Python
-    - Use `uv` for package management
-    - Enable strict typing
-    - Add appropriate package for better code/quality
+  - Use `uv` for package management
+  - Enable strict typing
+  - Add appropriate package for better code/quality
 - If you use JavaScript/TypeScript
-    - Use `pnpm` for package management
-    - Add appropriate package for better code/quality
-    - Use Vue for frontend
-        - Granular components are preferred.
-    - Write in Single File Component style, such as
+  - Use `pnpm` for package management
+  - Add appropriate package for better code/quality
+  - Use Vue for frontend
+    - Granular components are preferred.
+  - Write in Single File Component style, such as
 
 ```vue
 <template>HTML</template>
@@ -84,15 +89,25 @@ export default {
 
 - Write documents to understand the code architecture. Such as: class diagram, sequence diagram...
 - In `/README.md`, write:
-    - System Name as H1
-    - Easy description of what system does
-    - How to setup from `git clone`
-    - How to run for second time and later
-    - Important CLIs
+  - System Name as H1
+  - Easy description of what system does
+  - How to setup from `git clone`
+  - How to run for second time and later
+  - Important CLIs
 
 - If API keys or other enviroment variables, read from `.env`
-    - git ignore `.env`
-    - create `.env.example`
+  - git ignore `.env`
+  - create `.env.example`
+
+- Regarding your response in chat session, be aware with the language the user used as prompt. If the user prompted you in Japanese, make your final chat response in Japanese. If English, English.
+
+- Formatter:
+  - Do not set line legth limit.
+  - Use below:
+    - Prettier for all available languages (Especially for JavaScript/TypeScript, HTML, JSON, YAML, MD)
+      - indent: 2 spaces
+    - Black for Python
+    - Csharpier for C#
 
 ### Naming Conventions
 
@@ -118,6 +133,10 @@ export default {
 - Property Names: lowerCamelCase
 - Enum Names: UpperCamelCase
 
+#### For Rust
+
+- File Name: snake_case
+
 ## Claude Notes
 
 =Claude can freely edit below this line. Use this area to share project knowledge throught different chat sessions. Capture conventions, structure, commands, and gotchas so that agents joining later stay consistent with existing decisions.=
@@ -134,3 +153,7 @@ export default {
 - Frontend debugging: `pnpm dev` serves the popup in standalone mode; inject a fake `window.chrome` via Playwright `addInitScript` to exercise extension paths. In this environment, use `http://[::1]:<port>` (Vite binds IPv6 localhost). Playwright output goes to `.playwright-mcp/` (gitignored).
 - Prettier must not touch `CLAUDE.md` (listed in `.prettierignore`).
 - TypeScript is pinned to 6.0 (typescript-eslint does not support 7 yet).
+- Two hosts share `Src/Popup/App.vue`: it takes the host as a `bridge` prop (`BridgeExtension`). `BridgeAppsScript` (`Src/AppsScript/Sidebar`) is the Apps Script sidebar host; it renders PNGs in the browser and calls server functions declared in `Src/AppsScript/Shared/ContractServer.ts`.
+- Apps Script server (`Src/AppsScript/Server`) uses only `presentations.currentonly` + `script.container.ui`; `setPictureFill(blob)` means no Drive staging. Compare SlidesApp enums by `String(...)` so modules work with test fakes (`Tests/AppsScript/FakeSlidesApp.ts`).
+- `pnpm build:gas` → `distGas/` (`Sidebar.html` single-file, `Code.js` IIFE + top-level wrappers generated from chunk exports, `appsscript.json`). Every export of `Server/Main.ts` becomes a global; keep non-API helpers unexported there. `pnpm push:gas` needs a git-ignored `.clasp.json` with `rootDir: "distGas"`.
+- Sidebar debugging: open `distGas/Sidebar.html` via `file://` in Playwright with a fake `window.google.script.run` (Proxy with `withSuccessHandler`/`withFailureHandler`) injected by `addInitScript`; use a 300px viewport.

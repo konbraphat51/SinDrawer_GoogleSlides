@@ -1,6 +1,6 @@
 {
   "semi": false,
   "singleQuote": false,
-  "printWidth": 100,
+  "printWidth": 10000,
   "trailingComma": "all"
 }

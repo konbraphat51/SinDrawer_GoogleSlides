@@ -13,11 +13,7 @@ describe("extractTitleSlide", () => {
           shape: {
             placeholder: { type: "TITLE" },
             text: {
-              textElements: [
-                {},
-                { textRun: { content: "Hello " } },
-                { textRun: { content: "World\n" } },
-              ],
+              textElements: [{}, { textRun: { content: "Hello " } }, { textRun: { content: "World\n" } }],
             },
           },
         },

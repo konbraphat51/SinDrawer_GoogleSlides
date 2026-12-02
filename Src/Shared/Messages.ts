@@ -2,8 +2,7 @@
 import type { Settings } from "../Core/Settings"
 
 /** Machine-readable failure reasons, mapped to localized text in the popup. */
-export type CodeError =
-  "notSlides" | "oauthUnconfigured" | "notAuthorized" | "sharingBlocked" | "api" | "unknown"
+export type CodeError = "notSlides" | "oauthUnconfigured" | "notAuthorized" | "sharingBlocked" | "api" | "appsScript" | "unknown"
 
 /** Failure that can cross the message boundary. */
 export interface ErrorTransport {
@@ -44,9 +43,7 @@ export interface ResultApply {
 }
 
 /** Requests the popup can send. */
-export type Message =
-  | { type: "fetchContextSlide"; isInteractive: boolean }
-  | { type: "applyBackground"; request: RequestApply }
+export type Message = { type: "fetchContextSlide"; isInteractive: boolean } | { type: "applyBackground"; request: RequestApply }
 
 /** Maps each message type to its response payload. */
 export interface MapResponse {

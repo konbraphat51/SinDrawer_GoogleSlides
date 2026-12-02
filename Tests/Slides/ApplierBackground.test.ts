@@ -51,29 +51,21 @@ describe("ApplierBackground", () => {
   it("applies the current slide using its title as the seed", async () => {
     const { applier, clientSlides, renderer, clientDrive } = createFixture()
 
-    const result = await applier.apply(
-      { presentationId: "pres", slideId: "s2" },
-      { settings: SETTINGS_DEFAULT, scope: "current", textSeedOverride: null },
-    )
+    const result = await applier.apply({ presentationId: "pres", slideId: "s2" }, { settings: SETTINGS_DEFAULT, scope: "current", textSeedOverride: null })
 
     expect(result.countApplied).toBe(1)
     expect(renderer.renderPng).toHaveBeenCalledWith(SETTINGS_DEFAULT, convertTextToSeed("Method"), {
       width: 1920,
       height: 1080,
     })
-    expect(clientSlides.setBackgrounds).toHaveBeenCalledWith("pres", [
-      { slideId: "s2", urlImage: "https://img/1" },
-    ])
+    expect(clientSlides.setBackgrounds).toHaveBeenCalledWith("pres", [{ slideId: "s2", urlImage: "https://img/1" }])
     expect(clientDrive.deleteFile).toHaveBeenCalledWith("f1")
   })
 
   it("renders once per distinct title when applying to all slides", async () => {
     const { applier, clientSlides, renderer, clientDrive } = createFixture()
 
-    const result = await applier.apply(
-      { presentationId: "pres", slideId: null },
-      { settings: SETTINGS_DEFAULT, scope: "all", textSeedOverride: null },
-    )
+    const result = await applier.apply({ presentationId: "pres", slideId: null }, { settings: SETTINGS_DEFAULT, scope: "all", textSeedOverride: null })
 
     expect(result.countApplied).toBe(3)
     expect(renderer.renderPng).toHaveBeenCalledTimes(2)
@@ -90,10 +82,7 @@ describe("ApplierBackground", () => {
   it("uses the override text for every slide", async () => {
     const { applier, renderer } = createFixture()
 
-    await applier.apply(
-      { presentationId: "pres", slideId: null },
-      { settings: SETTINGS_DEFAULT, scope: "all", textSeedOverride: "fixed" },
-    )
+    await applier.apply({ presentationId: "pres", slideId: null }, { settings: SETTINGS_DEFAULT, scope: "all", textSeedOverride: "fixed" })
 
     expect(renderer.renderPng).toHaveBeenCalledTimes(1)
     expect(renderer.renderPng.mock.calls[0]?.[1]).toBe(convertTextToSeed("fixed"))
@@ -102,12 +91,7 @@ describe("ApplierBackground", () => {
   it("cleans up staged files when an upload fails", async () => {
     const { applier, clientSlides, clientDrive } = createFixture({ isStageFailing: true })
 
-    await expect(
-      applier.apply(
-        { presentationId: "pres", slideId: null },
-        { settings: SETTINGS_DEFAULT, scope: "all", textSeedOverride: null },
-      ),
-    ).rejects.toThrow("boom")
+    await expect(applier.apply({ presentationId: "pres", slideId: null }, { settings: SETTINGS_DEFAULT, scope: "all", textSeedOverride: null })).rejects.toThrow("boom")
 
     expect(clientSlides.setBackgrounds).not.toHaveBeenCalled()
     expect(clientDrive.deleteFile).toHaveBeenCalledWith("f1")

@@ -5,8 +5,7 @@ import type { PresentationSlides } from "./TypesSlides"
 const URL_BASE = "https://slides.googleapis.com/v1/presentations"
 
 // only what is needed for the page size and slide titles
-const FIELDS_PRESENTATION =
-  "presentationId,pageSize,slides(objectId,pageElements(objectId,shape(placeholder(type),text(textElements(textRun(content))))))"
+const FIELDS_PRESENTATION = "presentationId,pageSize,slides(objectId,pageElements(objectId,shape(placeholder(type),text(textElements(textRun(content))))))"
 
 /** Background image to set on one slide. */
 export interface AssignmentBackground {
@@ -38,10 +37,7 @@ export class ClientSlides {
    * @param presentationId - Presentation ID.
    * @param assignments - Slide and image pairs.
    */
-  async setBackgrounds(
-    presentationId: string,
-    assignments: readonly AssignmentBackground[],
-  ): Promise<void> {
+  async setBackgrounds(presentationId: string, assignments: readonly AssignmentBackground[]): Promise<void> {
     const requests = assignments.map((assignment) => ({
       updatePageProperties: {
         objectId: assignment.slideId,
@@ -52,13 +48,10 @@ export class ClientSlides {
       },
     }))
 
-    await this.clientApi.requestJson(
-      `${URL_BASE}/${encodeURIComponent(presentationId)}:batchUpdate`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requests }),
-      },
-    )
+    await this.clientApi.requestJson(`${URL_BASE}/${encodeURIComponent(presentationId)}:batchUpdate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requests }),
+    })
   }
 }

@@ -1,41 +1,21 @@
-<!-- Root of the popup: owns preferences and slide context, and wires the panels to the service worker. -->
+<!-- Root of the UI (extension popup or Slides sidebar): owns preferences and slide context, and wires the panels to the host bridge. -->
 <template>
   <main class="app">
     <header class="app__header">
-      <img class="app__logo" src="/Icons/Icon32.png" alt="" />
+      <img class="app__logo" :src="urlLogo" alt="" />
       <h1 class="app__title">SinDrawer</h1>
       <SelectLanguage v-model="preferences.preferenceLanguage" />
     </header>
 
     <CanvasPreview :settings="preferences.settings" :seed="seed" :ratio-aspect="ratioAspect" />
 
-    <MessageStatus
-      :status="status"
-      :is-connect-visible="codeErrorContext === 'notAuthorized' && !isBusy"
-      @connect="refreshContext(true)"
-    />
+    <MessageStatus :status="status" :is-connect-visible="codeErrorContext === 'notAuthorized' && !isBusy" @connect="refreshContext(true)" />
 
-    <ButtonsAction
-      :is-apply-enabled="context !== null"
-      :is-busy="isBusy"
-      :count-slide="context?.countSlide ?? 0"
-      @apply-current="applyBackground('current')"
-      @apply-all="applyBackground('all')"
-      @copy="copyImage"
-      @download="downloadImage"
-    />
+    <ButtonsAction :is-apply-enabled="context !== null" :is-busy="isBusy" :count-slide="context?.countSlide ?? 0" @apply-current="applyBackground('current')" @apply-all="applyBackground('all')" @copy="copyImage" @download="downloadImage" />
 
-    <PanelSeed
-      v-model:is-using-slide-title="preferences.isUsingSlideTitle"
-      v-model:text-seed-custom="preferences.textSeedCustom"
-      :context="context"
-    />
+    <PanelSeed v-model:is-using-slide-title="preferences.isUsingSlideTitle" v-model:text-seed-custom="preferences.textSeedCustom" :context="context" />
     <PanelAppearance :settings="preferences.settings" @patch="patchSettings" />
-    <PanelOutput
-      :settings="preferences.settings"
-      :ratio-aspect="ratioAspect"
-      @patch="patchSettings"
-    />
+    <PanelOutput :settings="preferences.settings" :ratio-aspect="ratioAspect" @patch="patchSettings" />
 
     <footer class="app__footer">
       <button class="button button--link" @click="resetSettings">
@@ -46,7 +26,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, provide, reactive, ref, watch } from "vue"
+import { computed, defineComponent, onMounted, onUnmounted, provide, reactive, ref, watch, type PropType } from "vue"
 import { computeSizeOutput } from "../Core/Renderer"
 import { convertTextToSeed } from "../Core/Seed"
 import { normalizeSettings, type Settings } from "../Core/Settings"
@@ -61,11 +41,11 @@ import PanelSeed from "./Components/PanelSeed.vue"
 import SelectLanguage from "./Components/SelectLanguage.vue"
 import { KEYS_ERROR } from "./Models/KeysError"
 import type { Status } from "./Models/Status"
-import { createBridge } from "./Services/BridgeExtension"
+import type { BridgeExtension } from "./Services/BridgeExtension"
 import * as ExporterImage from "./Services/ExporterImage"
 import { KEY_TRANSLATOR } from "./Services/InjectionTranslator"
 import { normalizePreferences, RepositoryPreferences } from "./Services/RepositoryPreferences"
-import { resolveLanguage, Translator, type KeyMessage } from "./Services/Translator"
+import { resolveLanguage, Translator, type KeyMessage } from "../Shared/Translator"
 
 const RATIO_ASPECT_DEFAULT = 16 / 9
 
@@ -77,9 +57,7 @@ interface StatusKeyed {
 }
 
 function getLanguageBrowser(): string {
-  return typeof chrome !== "undefined" && chrome.i18n?.getUILanguage
-    ? chrome.i18n.getUILanguage()
-    : navigator.language
+  return typeof chrome !== "undefined" && chrome.i18n?.getUILanguage ? chrome.i18n.getUILanguage() : navigator.language
 }
 
 export default defineComponent({
@@ -93,8 +71,14 @@ export default defineComponent({
     PanelSeed,
     SelectLanguage,
   },
-  setup() {
-    const bridge = createBridge()
+  props: {
+    /** Host the UI runs in (Chrome extension, Apps Script sidebar, or standalone page). */
+    bridge: { type: Object as PropType<BridgeExtension>, required: true },
+    /** Logo image URL; hosts without static files pass a data URL. */
+    urlLogo: { type: String, default: "/Icons/Icon32.png" },
+  },
+  setup(props) {
+    const bridge = props.bridge
     const repository = new RepositoryPreferences()
     const renderer = new RendererImageOffscreen()
 
@@ -105,12 +89,9 @@ export default defineComponent({
     const isBusy = ref(false)
     const isLoaded = ref(false)
 
-    const translator = computed(
-      () => new Translator(resolveLanguage(preferences.preferenceLanguage, getLanguageBrowser())),
-    )
+    const translator = computed(() => new Translator(resolveLanguage(preferences.preferenceLanguage, getLanguageBrowser())))
     provide(KEY_TRANSLATOR, translator)
-    const translate = (key: KeyMessage, substitutions?: readonly string[]): string =>
-      translator.value.translate(key, substitutions)
+    const translate = (key: KeyMessage, substitutions?: readonly string[]): string => translator.value.translate(key, substitutions)
 
     const status = computed<Status | null>(() =>
       statusKeyed.value === null
@@ -122,14 +103,8 @@ export default defineComponent({
     )
 
     // slide titles can only be used once the presentation has been read
-    const isUsingTitleEffective = computed(
-      () => preferences.isUsingSlideTitle && context.value !== null,
-    )
-    const textSeed = computed(() =>
-      isUsingTitleEffective.value
-        ? (context.value?.titleCurrent ?? "")
-        : preferences.textSeedCustom,
-    )
+    const isUsingTitleEffective = computed(() => preferences.isUsingSlideTitle && context.value !== null)
+    const textSeed = computed(() => (isUsingTitleEffective.value ? (context.value?.titleCurrent ?? "") : preferences.textSeedCustom))
     const seed = computed(() => convertTextToSeed(textSeed.value))
     const ratioAspect = computed(() => context.value?.ratioAspect ?? RATIO_ASPECT_DEFAULT)
 
@@ -138,21 +113,30 @@ export default defineComponent({
       statusKeyed.value = { kind: "error", key: KEYS_ERROR[error.code] }
     }
 
-    async function refreshContext(isInteractive: boolean): Promise<void> {
+    async function refreshContext(isInteractive: boolean, isQuiet = false): Promise<void> {
       if (!bridge.isAvailable) {
         statusKeyed.value = { kind: "info", key: "errorStandalone" }
         return
       }
 
-      isBusy.value = true
-      statusKeyed.value = { kind: "info", key: "statusLoading" }
+      if (!isQuiet) {
+        isBusy.value = true
+        statusKeyed.value = { kind: "info", key: "statusLoading" }
+      }
       const response = await bridge.fetchContextSlide(isInteractive)
-      isBusy.value = false
+      if (!isQuiet) {
+        isBusy.value = false
+      } else if (isBusy.value) {
+        // an action started meanwhile and owns the status line
+        return
+      }
 
       if (response.ok) {
         context.value = response.value
         codeErrorContext.value = null
-        statusKeyed.value = null
+        if (!isQuiet || statusKeyed.value?.kind === "error") {
+          statusKeyed.value = null
+        }
       } else {
         context.value = null
         codeErrorContext.value = response.error.code
@@ -182,11 +166,7 @@ export default defineComponent({
     }
 
     async function renderPng(): Promise<Blob> {
-      return renderer.renderPng(
-        preferences.settings,
-        seed.value,
-        computeSizeOutput(preferences.settings.widthOutput, ratioAspect.value),
-      )
+      return renderer.renderPng(preferences.settings, seed.value, computeSizeOutput(preferences.settings.widthOutput, ratioAspect.value))
     }
 
     async function copyImage(): Promise<void> {
@@ -220,11 +200,31 @@ export default defineComponent({
       { deep: true },
     )
 
+    // follow the slide the user selects in the editor when the host cannot notify changes
+    let isPolling = false
+    let idTimerPoll: ReturnType<typeof setInterval> | undefined
+    async function pollContext(): Promise<void> {
+      if (isPolling || isBusy.value || context.value === null) {
+        return
+      }
+      isPolling = true
+      try {
+        await refreshContext(false, true)
+      } finally {
+        isPolling = false
+      }
+    }
+
     onMounted(async () => {
       Object.assign(preferences, await repository.load())
       isLoaded.value = true
       await refreshContext(false)
+      if (bridge.intervalPollContextMs !== null) {
+        idTimerPoll = setInterval(() => void pollContext(), bridge.intervalPollContextMs)
+      }
     })
+
+    onUnmounted(() => clearInterval(idTimerPoll))
 
     return {
       preferences,

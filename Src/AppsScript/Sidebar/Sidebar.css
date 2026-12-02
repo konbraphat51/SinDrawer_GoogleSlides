@@ -1,0 +1,4 @@
+/* Sidebar overrides: Google Slides fixes the sidebar width, so the popup's fixed body width is dropped. */
+body {
+  width: auto;
+}

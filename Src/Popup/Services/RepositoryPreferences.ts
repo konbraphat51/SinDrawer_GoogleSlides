@@ -1,6 +1,6 @@
 // Persists popup preferences in chrome.storage.local, or localStorage outside the extension.
 import { normalizeSettings, type Settings } from "../../Core/Settings"
-import type { PreferenceLanguage } from "./Translator"
+import type { PreferenceLanguage } from "../../Shared/Translator"
 
 /** Everything the popup remembers between sessions. */
 export interface Preferences {
@@ -42,15 +42,11 @@ export class RepositoryPreferences {
  * @param source - Raw stored value.
  */
 export function normalizePreferences(source: unknown): Preferences {
-  const record = (typeof source === "object" && source !== null ? source : {}) as Record<
-    string,
-    unknown
-  >
+  const record = (typeof source === "object" && source !== null ? source : {}) as Record<string, unknown>
   const preferenceLanguage = record.preferenceLanguage
   return {
     settings: normalizeSettings(record.settings),
-    preferenceLanguage:
-      preferenceLanguage === "en" || preferenceLanguage === "ja" ? preferenceLanguage : "auto",
+    preferenceLanguage: preferenceLanguage === "en" || preferenceLanguage === "ja" ? preferenceLanguage : "auto",
     isUsingSlideTitle: record.isUsingSlideTitle !== false,
     textSeedCustom: typeof record.textSeedCustom === "string" ? record.textSeedCustom : "",
   }

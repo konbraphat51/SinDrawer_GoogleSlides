@@ -1,12 +1,7 @@
 <!-- Labeled checkbox. -->
 <template>
   <label class="field" :class="{ 'field--disabled': disabled }">
-    <input
-      type="checkbox"
-      :checked="modelValue"
-      :disabled="disabled"
-      @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
-    />
+    <input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)" />
     <span>{{ label }}</span>
   </label>
 </template>

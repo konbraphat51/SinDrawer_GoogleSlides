@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest"
 import messagesEn from "../../Public/_locales/en/messages.json"
 import messagesJa from "../../Public/_locales/ja/messages.json"
-import { resolveLanguage, Translator } from "../../Src/Popup/Services/Translator"
+import { resolveLanguage, Translator } from "../../Src/Shared/Translator"
 
 describe("locale catalogs", () => {
   it("define the same keys in English and Japanese", () => {
@@ -13,9 +13,7 @@ describe("locale catalogs", () => {
 describe("Translator", () => {
   it("substitutes placeholders", () => {
     expect(new Translator("en").translate("statusApplied", ["3"])).toBe("Applied to 3 slide(s).")
-    expect(new Translator("ja").translate("statusApplied", ["3"])).toBe(
-      "3 枚のスライドに適用しました。",
-    )
+    expect(new Translator("ja").translate("statusApplied", ["3"])).toBe("3 枚のスライドに適用しました。")
   })
 
   it("returns plain messages", () => {
