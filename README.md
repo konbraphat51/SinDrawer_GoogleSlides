@@ -89,6 +89,15 @@ pnpm install
    pnpm exec clasp login
    ```
 
+3. On the "Select what clasp can access" screen, you only need to check the minimum:
+
+   | Permission                                                                                   | Needed for                                                       |
+   | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+   | **Create and update Google Apps Script projects** (scroll down if it is not visible)         | Always: `pnpm push:gas` reads and replaces the project files     |
+   | **See, edit, create, and delete only the specific Google Drive files you use with this app** | Only when creating a new presentation with `clasp create-script` |
+
+   The other items (Drive file information, Google API service configuration, Google Cloud data, publishing web apps, log data, deployments) are for clasp commands these steps do not use. clasp does not check which items you granted, so login succeeds either way; a missing one only shows up as a permission error when a command needs it. To grant more later, run `pnpm exec clasp logout`, then `pnpm exec clasp login` again.
+
 ### 2. Pick the presentation's script project
 
 Either create a new presentation with a bound script:
