@@ -95,7 +95,7 @@ export const PRESETS_PLACEMENT: Readonly<Record<Placement, PresetPlacement>> = {
       phaseShiftMax: 6,
     },
     axis: "y",
-    rateAxisDefault: 0.1,
+    rateAxisDefault: 0.13,
     layout: ({ height }, rateAxis) => ({
       start: [0, height * rateAxis],
       direction: [1, 0],
