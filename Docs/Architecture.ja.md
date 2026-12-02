@@ -23,7 +23,7 @@ Src/
   AppsScript/  Apps Script 版: Server/（Code.js）、Sidebar/（ブリッジ、エントリ）、Shared/（契約）
 BuildTools/    vite.config.ts と vite.config.gas.ts が使う manifest 生成
 Public/        そのままコピーされる静的ファイル: _locales/、Icons/
-Scripts/       開発用スクリプト（アイコン生成）
+Scripts/       開発用スクリプト（アイコン生成、attach:gas 用の AttachAppsScript/）
 Tests/         Src/ と同じ構成の Vitest ユニットテスト
 ```
 
@@ -260,6 +260,57 @@ sequenceDiagram
 - `--mode server`: `Server/Main.ts` を IIFE として `distGas/Code.js` にバンドルします。Apps Script はトップレベルで宣言された関数しかトリガーや `google.script.run` の呼び出し先として認識しないため、`sindrawer-apps-script-globals` プラグインが export ごとにトップレベルの `function name() {...}` ラッパーを追記します。また `BuildTools/ManifestAppsScriptBuilder.ts` から `appsscript.json` を出力します。
 
 `clasp push`（`pnpm push:gas`）が、git 管理外の `.clasp.json` の設定に従って `distGas/` をアップロードします。
+
+### プレゼンテーションへのインストール (`Scripts/AttachAppsScript`)
+
+`pnpm attach:gas <URL>...`（`build:gas` の後に実行）は、Apps Script エディタを開かずに SinDrawer をプレゼンテーションに入れたり更新したりします。Apps Script API の `projects.create` に `parentId` を渡し（`clasp create-script --parentId` 経由）、プレゼンテーションに紐づくプロジェクトを作ります。
+
+```mermaid
+classDiagram
+  direction LR
+  class AttacherPresentation {
+    +attach(presentationId, scriptIdExisting) ResultAttach
+  }
+  class ClientClasp {
+    <<interface>>
+    +createProjectBound(presentationId, title) string
+    +pushFiles(scriptId)
+  }
+  class RegistryProjects {
+    <<interface>>
+    +find(presentationId) string
+    +save(presentationId, scriptId)
+    +listPresentationIds() string[]
+  }
+  ClientClasp <|.. ClientClaspCli
+  RegistryProjects <|.. RegistryProjectsFile
+  AttacherPresentation --> ClientClasp
+  AttacherPresentation --> RegistryProjects
+```
+
+```mermaid
+sequenceDiagram
+  participant M as Main.ts
+  participant A as AttacherPresentation
+  participant R as AppsScriptProjects.json
+  participant C as clasp CLI
+
+  M->>M: parseTargetPresentation(URL) → presentationId
+  M->>A: attach(presentationId, --script-id または null)
+  A->>R: find(presentationId)
+  alt 未登録
+    A->>C: create-script --parentId（一時フォルダで実行）
+    C-->>A: scriptId（一時フォルダの .clasp.json から読む）
+  end
+  A->>R: save(presentationId, scriptId)
+  A->>C: push --force -P distGas/.clasp.json
+```
+
+- **重複を作らない**: push の前に記録を保存するので、push に失敗しても再実行時は同じプロジェクトに入れます。テンプレートからコピーしたプレゼンテーションのプロジェクトは未記録なので、`--script-id` で登録します。
+- **作成は一時フォルダで**: `create-script` は新しいプロジェクトの初期ファイルを取得するため、`distGas/` の外で実行します。
+- **プロジェクトファイルは `distGas/` の中**: clasp は `.clasp.json` のあるフォルダより外をアップロード元にできず、`-P` には絶対パスが必要です。`.clasp.json` 自体はアップロードされません。
+- **クロスプラットフォーム**: clasp は `node <clasp>/build/src/index.js` として起動するため、Windows でもシェルや `.cmd` を経由しません。
+- これらのスクリプトはブラウザ側のコードとは別に `tsconfig.scripts.json`（Node の型）で型チェックし、`tsx` で実行します。
 
 ## ビルド
 

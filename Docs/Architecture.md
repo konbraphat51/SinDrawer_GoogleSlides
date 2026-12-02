@@ -23,7 +23,7 @@ Src/
   AppsScript/  Apps Script version: Server/ (Code.js), Sidebar/ (bridge, entry), Shared/ (contract)
 BuildTools/    Manifest generation used by vite.config.ts and vite.config.gas.ts
 Public/        Static files copied as-is: _locales/, Icons/
-Scripts/       Dev scripts (icon generator)
+Scripts/       Dev scripts (icon generator, AttachAppsScript/ for attach:gas)
 Tests/         Vitest unit tests mirroring Src/
 ```
 
@@ -260,6 +260,57 @@ sequenceDiagram
 - `--mode server`: bundles `Server/Main.ts` as an IIFE into `distGas/Code.js`. The `sindrawer-apps-script-globals` plugin appends a top-level `function name() {...}` wrapper for each export, because Apps Script only finds triggers and `google.script.run` targets declared at the top level. It also emits `appsscript.json` from `BuildTools/ManifestAppsScriptBuilder.ts`.
 
 `clasp push` (`pnpm push:gas`) uploads `distGas/` as set in the git-ignored `.clasp.json`.
+
+### Installing into presentations (`Scripts/AttachAppsScript`)
+
+`pnpm attach:gas <URL>...` (after `build:gas`) installs or updates SinDrawer in presentations without opening the Apps Script editor. It uses the Apps Script API's `projects.create` with `parentId` (through `clasp create-script --parentId`), which creates a project bound to the presentation.
+
+```mermaid
+classDiagram
+  direction LR
+  class AttacherPresentation {
+    +attach(presentationId, scriptIdExisting) ResultAttach
+  }
+  class ClientClasp {
+    <<interface>>
+    +createProjectBound(presentationId, title) string
+    +pushFiles(scriptId)
+  }
+  class RegistryProjects {
+    <<interface>>
+    +find(presentationId) string
+    +save(presentationId, scriptId)
+    +listPresentationIds() string[]
+  }
+  ClientClasp <|.. ClientClaspCli
+  RegistryProjects <|.. RegistryProjectsFile
+  AttacherPresentation --> ClientClasp
+  AttacherPresentation --> RegistryProjects
+```
+
+```mermaid
+sequenceDiagram
+  participant M as Main.ts
+  participant A as AttacherPresentation
+  participant R as AppsScriptProjects.json
+  participant C as clasp CLI
+
+  M->>M: parseTargetPresentation(URL) → presentationId
+  M->>A: attach(presentationId, --script-id or null)
+  A->>R: find(presentationId)
+  alt unknown
+    A->>C: create-script --parentId (in a temp dir)
+    C-->>A: scriptId (from the temp .clasp.json)
+  end
+  A->>R: save(presentationId, scriptId)
+  A->>C: push --force -P distGas/.clasp.json
+```
+
+- **No duplicates**: the registry is saved before pushing, so a failed push is retried on the same project. A presentation copied from a template has an unrecorded project, which `--script-id` registers.
+- **Temp directory for creation**: `create-script` pulls the new project's default files, so it runs outside `distGas/`.
+- **Project file inside `distGas/`**: clasp refuses a content directory outside the folder that holds `.clasp.json`, and needs an absolute `-P` path. clasp does not push `.clasp.json` itself.
+- **Cross-platform**: clasp is spawned as `node <clasp>/build/src/index.js`, so no shell or `.cmd` shim is involved on Windows.
+- The scripts are type-checked with `tsconfig.scripts.json` (Node types), separately from the browser code, and run with `tsx`.
 
 ## Build
 
