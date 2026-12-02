@@ -153,3 +153,7 @@ export default {
 - Frontend debugging: `pnpm dev` serves the popup in standalone mode; inject a fake `window.chrome` via Playwright `addInitScript` to exercise extension paths. In this environment, use `http://[::1]:<port>` (Vite binds IPv6 localhost). Playwright output goes to `.playwright-mcp/` (gitignored).
 - Prettier must not touch `CLAUDE.md` (listed in `.prettierignore`).
 - TypeScript is pinned to 6.0 (typescript-eslint does not support 7 yet).
+- Two hosts share `Src/Popup/App.vue`: it takes the host as a `bridge` prop (`BridgeExtension`). `BridgeAppsScript` (`Src/AppsScript/Sidebar`) is the Apps Script sidebar host; it renders PNGs in the browser and calls server functions declared in `Src/AppsScript/Shared/ContractServer.ts`.
+- Apps Script server (`Src/AppsScript/Server`) uses only `presentations.currentonly` + `script.container.ui`; `setPictureFill(blob)` means no Drive staging. Compare SlidesApp enums by `String(...)` so modules work with test fakes (`Tests/AppsScript/FakeSlidesApp.ts`).
+- `pnpm build:gas` → `distGas/` (`Sidebar.html` single-file, `Code.js` IIFE + top-level wrappers generated from chunk exports, `appsscript.json`). Every export of `Server/Main.ts` becomes a global; keep non-API helpers unexported there. `pnpm push:gas` needs a git-ignored `.clasp.json` with `rootDir: "distGas"`.
+- Sidebar debugging: open `distGas/Sidebar.html` via `file://` in Playwright with a fake `window.google.script.run` (Proxy with `withSuccessHandler`/`withFailureHandler`) injected by `addInitScript`; use a 300px viewport.
