@@ -2,17 +2,27 @@
 
 [日本語版はこちら](README.ja.md)
 
-A Chrome extension that brings [SinDrawer](https://github.com/konbraphat51/SinDrawer) to Google Slides.
+Brings [SinDrawer](https://github.com/konbraphat51/SinDrawer) to Google Slides.
 It draws the same sine-wave art from the slide title and sets it as the slide background in one click.
 
-- **One click**: open a presentation, click the extension icon, then press **Apply to this slide** or **Apply to all slides**.
+It comes in two forms that share the same drawing code and UI:
+
+|                | Chrome extension                                           | Apps Script sidebar                                                    |
+| -------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Where it runs  | Extension popup in Chrome                                  | **Extensions → SinDrawer** sidebar inside Google Slides, any browser   |
+| Setup          | Build, load unpacked, create an OAuth client               | Push to the presentation's Apps Script project (no Google Cloud setup) |
+| Access         | Slides API + `drive.file`                                  | Only the open presentation (`presentations.currentonly`)               |
+| Image handover | Temporary public Drive file                                | Sent directly to Slides, never shared                                  |
+| Setup section  | [Chrome extension](#setup-chrome-extension-from-git-clone) | [Apps Script](#setup-apps-script-sidebar-from-git-clone)               |
+
+- **One click**: open a presentation, open the extension popup or the sidebar, then press **Apply to this slide** or **Apply to all slides**.
 - **Same algorithm as SinDrawer**: the XorShift seeding, the random sine sum and the four placements (right fill, right top fill, top line, top fill) are ported unchanged. Unit tests check that the output vertices match the original exactly.
 - **Slide titles as seeds**: each slide's title seeds its wave, just as the original asks you to type the slide title. With **Apply to all slides**, every slide gets its own wave, and slides with the same title get the same one.
 - **Live preview** with color, position, axis, amplitude, background and resolution controls. Settings are remembered.
 - **Copy / Download** the PNG, even without a Google account connection.
 - UI in English and Japanese (follows the browser by default; switchable in the popup).
 
-## Setup (from `git clone`)
+## Setup: Chrome extension (from `git clone`)
 
 Requirements: Node.js 20+, [pnpm](https://pnpm.io/) 10+, Google Chrome.
 
@@ -60,10 +70,66 @@ At this point preview, copy and download already work. Applying backgrounds need
 2. Click the SinDrawer icon. The first time, click **Connect Google account** and allow access. If the popup closes during sign-in, just open it again.
 3. Adjust the look in the preview, then press **Apply to this slide** or **Apply to all N slides**. The background appears in the editor within a few seconds.
 
+## Setup: Apps Script sidebar (from `git clone`)
+
+Requirements: Node.js 20+, [pnpm](https://pnpm.io/) 10+, a Google account. No Google Cloud project or OAuth client is needed.
+
+```sh
+git clone https://github.com/konbraphat51/SinDrawer_GoogleSlides.git
+cd SinDrawer_GoogleSlides
+pnpm install
+```
+
+### 1. Connect clasp (one time)
+
+1. Turn on **Google Apps Script API** at <https://script.google.com/home/usersettings>.
+2. Log in:
+
+   ```sh
+   pnpm exec clasp login
+   ```
+
+### 2. Pick the presentation's script project
+
+Either create a new presentation with a bound script:
+
+```sh
+pnpm exec clasp create-script --type slides --title "SinDrawer" --rootDir distGas
+```
+
+or use an existing presentation: open it, choose **Extensions → Apps Script**, copy the **Script ID** from **Project Settings**, and create `.clasp.json` in the repository root:
+
+```json
+{ "scriptId": "YOUR_SCRIPT_ID", "rootDir": "distGas" }
+```
+
+### 3. Build and push
+
+```sh
+pnpm push:gas
+```
+
+This builds `distGas/` (`Code.js`, `Sidebar.html`, `appsscript.json`) and uploads it, replacing the project's files.
+
+Without clasp, you can also paste the files by hand: run `pnpm build:gas`, then in the Apps Script editor replace `Code.gs` with `distGas/Code.js`, add an HTML file named `Sidebar` with `distGas/Sidebar.html`, and (with **Show "appsscript.json"** turned on in Project Settings) replace the manifest with `distGas/appsscript.json`.
+
+### 4. Use it
+
+1. Reload the presentation. Open **Extensions → SinDrawer → Open SinDrawer** (the submenu carries the script project's name, e.g. "Untitled project" for an existing presentation; rename the project to change it).
+2. The first time, Google asks you to authorize the script. It only asks for the open presentation and the sidebar.
+   If Google shows "Google hasn't verified this app", choose **Advanced → Go to (project name)**; it is your own script.
+3. Adjust the look, then press **Apply to this slide** or **Apply to all N slides**. The sidebar follows the slide you select in the editor.
+
+To use it in other presentations, either repeat step 2 for each one, or deploy the project as an editor add-on test deployment (**Deploy → Test deployments** in the Apps Script editor).
+
 ## Running for the second time and later
 
-- After changing code: `pnpm build` (or keep `pnpm watch` running), then click reload on the extension card in `chrome://extensions`.
-- To use it: there is nothing to start. Open Google Slides and click the extension icon.
+- Chrome extension:
+  - After changing code: `pnpm build` (or keep `pnpm watch` running), then click reload on the extension card in `chrome://extensions`.
+  - To use it: there is nothing to start. Open Google Slides and click the extension icon.
+- Apps Script sidebar:
+  - After changing code: `pnpm push:gas`, then reload the presentation.
+  - To use it: open the presentation and choose **Extensions → SinDrawer → Open SinDrawer**.
 
 ## Important CLIs
 
@@ -72,6 +138,8 @@ At this point preview, copy and download already work. Applying backgrounds need
 | `pnpm install`   | Install dependencies                                                                                     |
 | `pnpm build`     | Type-check and build the extension into `dist/`                                                          |
 | `pnpm watch`     | Rebuild `dist/` on every change (development mode, with source maps)                                     |
+| `pnpm build:gas` | Type-check and build the Apps Script version into `distGas/`                                             |
+| `pnpm push:gas`  | Build the Apps Script version and upload it with clasp (needs `.clasp.json`)                             |
 | `pnpm dev`       | Serve the popup at `http://localhost:5173/Popup/Popup.html` for UI work (standalone mode, no Google API) |
 | `pnpm test`      | Run the unit tests (Vitest)                                                                              |
 | `pnpm lint`      | Lint with ESLint                                                                                         |
@@ -80,6 +148,13 @@ At this point preview, copy and download already work. Applying backgrounds need
 | `pnpm icons`     | Regenerate `Public/Icons/*.png`                                                                          |
 
 ## How applying works, and its limits
+
+### Apps Script sidebar
+
+The sidebar renders the PNG in the browser (Apps Script has no canvas), sends it to the script as base64, and the script sets it with `setPictureFill`. Nothing is uploaded to Drive or shared.
+Copy image and Download PNG may be blocked inside the sidebar frame by some browsers; the Chrome extension or the original SinDrawer page can be used for those.
+
+### Chrome extension
 
 The Slides API only accepts background images by public URL. To hand the image over, the extension:
 

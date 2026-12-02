@@ -2,17 +2,27 @@
 
 [English version](README.md)
 
-[SinDrawer](https://github.com/konbraphat51/SinDrawer) を Google スライドで使えるようにした Chrome 拡張機能です。
+[SinDrawer](https://github.com/konbraphat51/SinDrawer) を Google スライドで使えるようにするツールです。
 スライドタイトルから同じ正弦波アートを描き、ワンクリックでスライドの背景に設定します。
 
-- **ワンクリック**: プレゼンテーションを開いて拡張機能アイコンをクリックし、**このスライドに適用** か **全スライドに適用** を押します。
+描画コードと UI を共有する 2 つの形態があります。
+
+|                  | Chrome 拡張機能                                                                | Apps Script サイドバー                                                            |
+| ---------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| 動く場所         | Chrome の拡張機能ポップアップ                                                  | Google スライド内の **拡張機能 → SinDrawer** サイドバー（ブラウザを問わない）     |
+| セットアップ     | ビルド、パッケージ化されていない拡張機能として読み込み、OAuth クライアント作成 | プレゼンテーションの Apps Script プロジェクトに push（Google Cloud の設定は不要） |
+| アクセス範囲     | Slides API + `drive.file`                                                      | 開いているプレゼンテーションのみ（`presentations.currentonly`）                   |
+| 画像の受け渡し   | 一時的に公開した Drive ファイル                                                | Slides に直接送信し、共有しない                                                   |
+| セットアップ手順 | [Chrome 拡張機能](#セットアップ-chrome-拡張機能git-clone-から)                 | [Apps Script](#セットアップ-apps-script-サイドバーgit-clone-から)                 |
+
+- **ワンクリック**: プレゼンテーションを開いて拡張機能ポップアップかサイドバーを開き、**このスライドに適用** か **全スライドに適用** を押します。
 - **SinDrawer と同じアルゴリズム**: XorShift によるシード、ランダムな正弦波の合成、4 種類の配置（右側塗りつぶし・右上塗りつぶし・上部ライン・上部塗りつぶし）をそのまま移植しています。出力頂点がオリジナルと完全に一致することをユニットテストで確認しています。
 - **スライドタイトルがシード**: オリジナルでスライドタイトルを入力していたのと同じく、各スライドのタイトルが波のシードになります。**全スライドに適用** ではスライドごとに異なる波になり、同じタイトルのスライドは同じ波になります。
 - **ライブプレビュー**: 色・配置・軸位置・振幅・背景・解像度を調整できます。設定は保存されます。
 - **コピー / ダウンロード**: Google アカウントを接続しなくても PNG を取得できます。
 - UI は英語と日本語に対応しています（既定はブラウザの言語。ポップアップで切り替え可能）。
 
-## セットアップ（`git clone` から）
+## セットアップ: Chrome 拡張機能（`git clone` から）
 
 必要なもの: Node.js 20 以上、[pnpm](https://pnpm.io/) 10 以上、Google Chrome。
 
@@ -60,10 +70,66 @@ pnpm build
 2. SinDrawer アイコンをクリックします。初回は **Google アカウントを接続** を押してアクセスを許可します。サインイン中にポップアップが閉じた場合は、もう一度開いてください。
 3. プレビューを見ながら見た目を調整し、**このスライドに適用** か **全 N 枚のスライドに適用** を押します。数秒でエディタに背景が反映されます。
 
+## セットアップ: Apps Script サイドバー（`git clone` から）
+
+必要なもの: Node.js 20 以上、[pnpm](https://pnpm.io/) 10 以上、Google アカウント。Google Cloud プロジェクトや OAuth クライアントは不要です。
+
+```sh
+git clone https://github.com/konbraphat51/SinDrawer_GoogleSlides.git
+cd SinDrawer_GoogleSlides
+pnpm install
+```
+
+### 1. clasp を接続する（初回のみ）
+
+1. <https://script.google.com/home/usersettings> で **Google Apps Script API** をオンにします。
+2. ログインします。
+
+   ```sh
+   pnpm exec clasp login
+   ```
+
+### 2. プレゼンテーションのスクリプトプロジェクトを選ぶ
+
+スクリプト付きの新しいプレゼンテーションを作る場合:
+
+```sh
+pnpm exec clasp create-script --type slides --title "SinDrawer" --rootDir distGas
+```
+
+既存のプレゼンテーションを使う場合は、そのプレゼンテーションで **拡張機能 → Apps Script** を開き、**プロジェクトの設定** の **スクリプト ID** をコピーして、リポジトリ直下に `.clasp.json` を作ります。
+
+```json
+{ "scriptId": "YOUR_SCRIPT_ID", "rootDir": "distGas" }
+```
+
+### 3. ビルドして push する
+
+```sh
+pnpm push:gas
+```
+
+`distGas/`（`Code.js`・`Sidebar.html`・`appsscript.json`）をビルドしてアップロードし、プロジェクトのファイルを置き換えます。
+
+clasp を使わず手で貼り付けることもできます。`pnpm build:gas` を実行し、Apps Script エディタで `Code.gs` の中身を `distGas/Code.js` に置き換え、`Sidebar` という名前の HTML ファイルを追加して `distGas/Sidebar.html` を貼り付けます。さらに **プロジェクトの設定** で「appsscript.json」マニフェスト ファイルをエディタで表示する をオンにし、マニフェストを `distGas/appsscript.json` に置き換えます。
+
+### 4. 使う
+
+1. プレゼンテーションを再読み込みし、**拡張機能 → SinDrawer → Open SinDrawer**（日本語環境では「SinDrawer を開く」）を開きます。サブメニュー名はスクリプトプロジェクトの名前です（既存のプレゼンテーションでは「無題のプロジェクト」など。プロジェクト名を変えると変わります）。
+2. 初回はスクリプトの承認を求められます。要求するのは開いているプレゼンテーションとサイドバーの権限だけです。
+   「このアプリは Google で確認されていません」と表示された場合は、**詳細 → (プロジェクト名)（安全ではないページ）に移動** を選びます。自分のスクリプトです。
+3. 見た目を調整し、**このスライドに適用** か **全 N 枚のスライドに適用** を押します。サイドバーはエディタで選んだスライドに追従します。
+
+ほかのプレゼンテーションで使うには、手順 2 をプレゼンテーションごとに繰り返すか、Apps Script エディタの **デプロイ → デプロイをテスト** からエディタアドオンとしてテストデプロイします。
+
 ## 2 回目以降の実行
 
-- コードを変更したら: `pnpm build`（または `pnpm watch` を起動したまま）を実行し、`chrome://extensions` で拡張機能を再読み込みします。
-- 使うだけなら: 起動するものはありません。Google スライドを開いて拡張機能アイコンをクリックするだけです。
+- Chrome 拡張機能:
+  - コードを変更したら: `pnpm build`（または `pnpm watch` を起動したまま）を実行し、`chrome://extensions` で拡張機能を再読み込みします。
+  - 使うだけなら: 起動するものはありません。Google スライドを開いて拡張機能アイコンをクリックするだけです。
+- Apps Script サイドバー:
+  - コードを変更したら: `pnpm push:gas` を実行し、プレゼンテーションを再読み込みします。
+  - 使うだけなら: プレゼンテーションを開いて **拡張機能 → SinDrawer → SinDrawer を開く** を選びます。
 
 ## 主な CLI
 
@@ -72,6 +138,8 @@ pnpm build
 | `pnpm install`   | 依存関係をインストール                                                                                       |
 | `pnpm build`     | 型チェックをして `dist/` に拡張機能をビルド                                                                  |
 | `pnpm watch`     | 変更のたびに `dist/` を再ビルド（開発モード、ソースマップ付き）                                              |
+| `pnpm build:gas` | 型チェックをして `distGas/` に Apps Script 版をビルド                                                        |
+| `pnpm push:gas`  | Apps Script 版をビルドして clasp でアップロード（`.clasp.json` が必要）                                      |
 | `pnpm dev`       | UI 開発用に `http://localhost:5173/Popup/Popup.html` でポップアップを配信（スタンドアロン、Google API なし） |
 | `pnpm test`      | ユニットテスト（Vitest）                                                                                     |
 | `pnpm lint`      | ESLint による静的解析                                                                                        |
@@ -80,6 +148,13 @@ pnpm build
 | `pnpm icons`     | `Public/Icons/*.png` を再生成                                                                                |
 
 ## 適用の仕組みと制限
+
+### Apps Script サイドバー
+
+Apps Script にはキャンバスがないため、サイドバーがブラウザ上で PNG を描画し、base64 でスクリプトに送ります。スクリプトは `setPictureFill` で背景に設定します。Drive へのアップロードや共有は一切行いません。
+ブラウザによっては、サイドバーの枠内で **画像をコピー** や **PNG をダウンロード** がブロックされる場合があります。その場合は Chrome 拡張機能かオリジナルの SinDrawer ページを使ってください。
+
+### Chrome 拡張機能
 
 Slides API は背景画像を公開 URL でしか受け付けません。画像を渡すために、拡張機能は次のことを行います。
 
