@@ -7,13 +7,13 @@ It draws the same sine-wave art from the slide title and sets it as the slide ba
 
 It comes in two forms that share the same drawing code and UI:
 
-|                | Chrome extension                                           | Apps Script sidebar                                                    |
-| -------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Where it runs  | Extension popup in Chrome                                  | **Extensions → SinDrawer** sidebar inside Google Slides, any browser   |
-| Setup          | Build, load unpacked, create an OAuth client               | Push to the presentation's Apps Script project (no Google Cloud setup) |
-| Access         | Slides API + `drive.file`                                  | Only the open presentation (`presentations.currentonly`)               |
-| Image handover | Temporary public Drive file                                | Sent directly to Slides, never shared                                  |
-| Setup section  | [Chrome extension](#setup-chrome-extension-from-git-clone) | [Apps Script](#setup-apps-script-sidebar-from-git-clone)               |
+|                | Chrome extension                                           | Apps Script sidebar                                                      |
+| -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Where it runs  | Extension popup in Chrome                                  | **Extensions → SinDrawer** sidebar inside Google Slides, any browser     |
+| Setup          | Build, load unpacked, create an OAuth client               | One command per presentation, or copy a template (no Google Cloud setup) |
+| Access         | Slides API + `drive.file`                                  | Only the open presentation (`presentations.currentonly`)                 |
+| Image handover | Temporary public Drive file                                | Sent directly to Slides, never shared                                    |
+| Setup section  | [Chrome extension](#setup-chrome-extension-from-git-clone) | [Apps Script](#setup-apps-script-sidebar-from-git-clone)                 |
 
 - **One click**: open a presentation, open the extension popup or the sidebar, then press **Apply to this slide** or **Apply to all slides**.
 - **Same algorithm as SinDrawer**: the XorShift seeding, the random sine sum and the four placements (right fill, right top fill, top line, top fill) are ported unchanged. Unit tests check that the output vertices match the original exactly.
@@ -89,91 +89,57 @@ pnpm install
    pnpm exec clasp login
    ```
 
-3. On the "Select what clasp can access" screen, you only need to check the minimum:
+3. On the "Select what clasp can access" screen, checking **Create and update Google Apps Script projects** is enough (scroll down if it is not visible). These steps create and update script projects only.
 
-   | Permission                                                                                   | Needed for                                                       |
-   | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-   | **Create and update Google Apps Script projects** (scroll down if it is not visible)         | Always: `pnpm push:gas` reads and replaces the project files     |
-   | **See, edit, create, and delete only the specific Google Drive files you use with this app** | Only when creating a new presentation with `clasp create-script` |
+   The other items (Drive files, Google API service configuration, Google Cloud data, publishing web apps, log data, deployments) are for clasp commands these steps do not use. clasp does not check which items you granted, so login succeeds either way; a missing one only shows up as a permission error when a command needs it. To grant more later, run `pnpm exec clasp logout`, then `pnpm exec clasp login` again.
 
-   The other items (Drive file information, Google API service configuration, Google Cloud data, publishing web apps, log data, deployments) are for clasp commands these steps do not use. clasp does not check which items you granted, so login succeeds either way; a missing one only shows up as a permission error when a command needs it. To grant more later, run `pnpm exec clasp logout`, then `pnpm exec clasp login` again.
+### 2. Install into a presentation (one command)
 
-### 2. Pick the presentation's script project
-
-Either create a new presentation with a bound script:
+Copy the presentation's URL from the browser and run:
 
 ```sh
-pnpm exec clasp create-script --type slides --title "SinDrawer" --rootDir distGas
+pnpm attach:gas https://docs.google.com/presentation/d/XXXXXXXX/edit
 ```
 
-or use an existing presentation as described in [Adding SinDrawer to an existing presentation](#adding-sindrawer-to-an-existing-presentation).
+This builds `distGas/`, creates an Apps Script project named **SinDrawer** bound to that presentation, and uploads SinDrawer into it. You do not need to open the Apps Script editor.
 
-### 3. Build and push
+- Several presentations at once: pass several URLs.
+- The new project is separate from any Apps Script code the presentation already has, so existing scripts are left untouched.
+- The pairs of presentation and project are recorded in `AppsScriptProjects.json` (git-ignored, local to this clone). Running the command again for the same presentation updates its project instead of creating another one.
+- `--title <name>` changes the project name, which is the submenu name under **Extensions**.
 
-```sh
-pnpm push:gas
-```
+### 3. Use it
 
-This builds `distGas/` (`Code.js`, `Sidebar.html`, `appsscript.json`) and uploads it, replacing the project's files.
-
-Without clasp, you can also paste the files by hand; see [Paste by hand](#2b-paste-by-hand-no-clasp).
-
-### 4. Use it
-
-1. Reload the presentation. Open **Extensions → SinDrawer → Open SinDrawer** (the submenu carries the script project's name, e.g. "Untitled project" for an existing presentation; rename the project to change it).
+1. Reload the presentation. Open **Extensions → SinDrawer → Open SinDrawer**.
 2. The first time, Google asks you to authorize the script. It only asks for the open presentation and the sidebar.
-   If Google shows "Google hasn't verified this app", choose **Advanced → Go to (project name)**; it is your own script.
+   If Google shows "Google hasn't verified this app", choose **Advanced → Go to SinDrawer**; it is your own script.
 3. Adjust the look, then press **Apply to this slide** or **Apply to all N slides**. The sidebar follows the slide you select in the editor.
 
-To use it in other presentations, either follow [Adding SinDrawer to an existing presentation](#adding-sindrawer-to-an-existing-presentation) for each one, or deploy the project as an editor add-on test deployment (**Deploy → Test deployments** in the Apps Script editor).
+### New presentations from a template
 
-### Adding SinDrawer to an existing presentation
+A bound script is copied together with its presentation, so a template saves even the one command for new talks.
 
-Use these steps for a presentation you already have, such as a talk you are working on. SinDrawer lives in that presentation's own Apps Script project, so repeat them for each presentation.
+1. Create a blank presentation, e.g. "SinDrawer template", and install SinDrawer into it with `pnpm attach:gas <template URL>`.
+2. For each new talk, open the template and choose **File → Make a copy**. The copy already has **Extensions → SinDrawer**; authorize it once in the copy.
 
-> **Before you start:** if the presentation already has Apps Script code (**Extensions → Apps Script** shows anything besides an empty `myFunction`), `pnpm push:gas` replaces all of it, and pasting by hand clashes with any existing `onOpen`. Use a copy of the presentation, or merge the code by hand.
+The copy holds a snapshot of SinDrawer, and its project is not in `AppsScriptProjects.json`. To update a copy to a newer SinDrawer, look up its project ID once (in the copy, **Extensions → Apps Script → Project Settings → Script ID**) and run:
 
-#### 1. Create the presentation's script project and get its ID
+```sh
+pnpm attach:gas <copy URL> --script-id <Script ID>
+```
 
-1. Open the presentation in Google Slides.
-2. Choose **Extensions → Apps Script**. A new tab opens with a script project bound to this presentation.
-3. Optional: click the title **Untitled project** and rename it to `SinDrawer`. The name becomes the submenu under **Extensions**.
-4. Open **Project Settings** (gear icon) and copy the **Script ID**.
+After that, `pnpm attach:gas <copy URL>` and `--all` include the copy. Do not run `attach:gas` on a copy without `--script-id` the first time: it would add a second SinDrawer project, and the menu would appear twice.
 
-#### 2a. Upload with clasp (recommended)
+### Other ways to install
 
-Requires the one-time [clasp connection](#1-connect-clasp-one-time).
+- **One fixed project with `.clasp.json`**: put `{ "scriptId": "<Script ID>", "rootDir": "distGas" }` in `.clasp.json` at the repository root and run `pnpm push:gas`. This replaces all files of that project.
+- **Paste by hand (no clasp)**: run `pnpm build:gas`. In the presentation, open **Extensions → Apps Script**, then:
+  1. In **Project Settings**, turn on **Show "appsscript.json" manifest file in editor**.
+  2. Replace the content of `Code.gs` with `distGas/Code.js`.
+  3. Click **+ → HTML**, name the file `Sidebar` (the editor adds `.html`), and replace its content with `distGas/Sidebar.html`.
+  4. Replace the content of `appsscript.json` with `distGas/appsscript.json`, and save (Ctrl+S).
 
-1. Create or edit `.clasp.json` in the repository root and set the ID you copied:
-
-   ```json
-   { "scriptId": "PASTE_THE_SCRIPT_ID", "rootDir": "distGas" }
-   ```
-
-2. Build and upload:
-
-   ```sh
-   pnpm push:gas
-   ```
-
-   If clasp asks whether to overwrite the manifest, answer **yes**.
-
-`.clasp.json` points at one presentation at a time; change `scriptId` to switch to another.
-
-#### 2b. Paste by hand (no clasp)
-
-1. Run `pnpm build:gas` to produce `distGas/`.
-2. In the Apps Script editor, open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**.
-3. In **Editor**, replace the content of `Code.gs` with `distGas/Code.js`.
-4. Click **+ → HTML**, name the file `Sidebar` (the editor adds `.html`), and replace its content with `distGas/Sidebar.html`.
-5. Replace the content of `appsscript.json` with `distGas/appsscript.json`.
-6. Save (Ctrl+S).
-
-#### 3. Open it in the presentation
-
-1. Go back to the presentation tab and reload it.
-2. Choose **Extensions → SinDrawer** (or your project's name) **→ Open SinDrawer**.
-3. Authorize the script the first time, then apply backgrounds as in [Use it](#4-use-it).
+  This clashes with any `onOpen` the project already has; use it only in an empty project.
 
 ## Running for the second time and later
 
@@ -181,24 +147,26 @@ Requires the one-time [clasp connection](#1-connect-clasp-one-time).
   - After changing code: `pnpm build` (or keep `pnpm watch` running), then click reload on the extension card in `chrome://extensions`.
   - To use it: there is nothing to start. Open Google Slides and click the extension icon.
 - Apps Script sidebar:
-  - After changing code: `pnpm push:gas`, then reload the presentation.
+  - After changing code: `pnpm attach:gas --all` updates every presentation installed from this clone; then reload them.
+  - To add it to another presentation: `pnpm attach:gas <URL>`, or copy the [template](#new-presentations-from-a-template).
   - To use it: open the presentation and choose **Extensions → SinDrawer → Open SinDrawer**.
 
 ## Important CLIs
 
-| Command          | What it does                                                                                             |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `pnpm install`   | Install dependencies                                                                                     |
-| `pnpm build`     | Type-check and build the extension into `dist/`                                                          |
-| `pnpm watch`     | Rebuild `dist/` on every change (development mode, with source maps)                                     |
-| `pnpm build:gas` | Type-check and build the Apps Script version into `distGas/`                                             |
-| `pnpm push:gas`  | Build the Apps Script version and upload it with clasp (needs `.clasp.json`)                             |
-| `pnpm dev`       | Serve the popup at `http://localhost:5173/Popup/Popup.html` for UI work (standalone mode, no Google API) |
-| `pnpm test`      | Run the unit tests (Vitest)                                                                              |
-| `pnpm lint`      | Lint with ESLint                                                                                         |
-| `pnpm typecheck` | Type-check with `vue-tsc`                                                                                |
-| `pnpm format`    | Format with Prettier                                                                                     |
-| `pnpm icons`     | Regenerate `Public/Icons/*.png`                                                                          |
+| Command                    | What it does                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm install`             | Install dependencies                                                                                                                                   |
+| `pnpm build`               | Type-check and build the extension into `dist/`                                                                                                        |
+| `pnpm watch`               | Rebuild `dist/` on every change (development mode, with source maps)                                                                                   |
+| `pnpm build:gas`           | Type-check and build the Apps Script version into `distGas/`                                                                                           |
+| `pnpm attach:gas <URL>...` | Build the Apps Script version and install or update it in each presentation (`--all`: every recorded one; `--script-id`: register an existing project) |
+| `pnpm push:gas`            | Build the Apps Script version and upload it with clasp (needs `.clasp.json`)                                                                           |
+| `pnpm dev`                 | Serve the popup at `http://localhost:5173/Popup/Popup.html` for UI work (standalone mode, no Google API)                                               |
+| `pnpm test`                | Run the unit tests (Vitest)                                                                                                                            |
+| `pnpm lint`                | Lint with ESLint                                                                                                                                       |
+| `pnpm typecheck`           | Type-check with `vue-tsc`                                                                                                                              |
+| `pnpm format`              | Format with Prettier                                                                                                                                   |
+| `pnpm icons`               | Regenerate `Public/Icons/*.png`                                                                                                                        |
 
 ## How applying works, and its limits
 
