@@ -9,6 +9,8 @@
     "dev": "vite --config vite.config.ts",
     "build": "vue-tsc --noEmit && vite build --config vite.config.ts",
     "watch": "vite build --config vite.config.ts --watch --mode development",
+    "build:gas": "vue-tsc --noEmit && vite build --config vite.config.gas.ts --mode sidebar && vite build --config vite.config.gas.ts --mode server",
+    "push:gas": "pnpm build:gas && clasp push",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",

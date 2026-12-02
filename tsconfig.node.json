@@ -10,5 +10,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "BuildTools/**/*.ts"]
+  "include": ["vite.config.ts", "vite.config.gas.ts", "vitest.config.ts", "BuildTools/**/*.ts"]
 }

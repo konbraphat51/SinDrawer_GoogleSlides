@@ -3,3 +3,6 @@ dist/
 .env
 *.log
 .playwright-mcp/
+distGas/
+.clasp.json
+.clasprc.json
