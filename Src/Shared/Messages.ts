@@ -3,7 +3,13 @@ import type { Settings } from "../Core/Settings"
 
 /** Machine-readable failure reasons, mapped to localized text in the popup. */
 export type CodeError =
-  "notSlides" | "oauthUnconfigured" | "notAuthorized" | "sharingBlocked" | "api" | "unknown"
+  | "notSlides"
+  | "oauthUnconfigured"
+  | "notAuthorized"
+  | "sharingBlocked"
+  | "api"
+  | "appsScript"
+  | "unknown"
 
 /** Failure that can cross the message boundary. */
 export interface ErrorTransport {

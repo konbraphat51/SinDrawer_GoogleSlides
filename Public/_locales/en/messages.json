@@ -142,5 +142,11 @@
   },
   "errorStandalone": {
     "message": "Running outside the extension: only preview, copy and download are available."
+  },
+  "menuOpenSidebar": {
+    "message": "Open SinDrawer"
+  },
+  "errorAppsScript": {
+    "message": "Apps Script could not update the presentation."
   }
 }

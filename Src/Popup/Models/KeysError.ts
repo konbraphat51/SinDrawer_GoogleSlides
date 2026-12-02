@@ -9,5 +9,6 @@ export const KEYS_ERROR: Readonly<Record<CodeError, KeyMessage>> = {
   notAuthorized: "errorNotAuthorized",
   sharingBlocked: "errorSharingBlocked",
   api: "errorApi",
+  appsScript: "errorAppsScript",
   unknown: "errorUnknown",
 }

@@ -142,5 +142,11 @@
   },
   "errorStandalone": {
     "message": "拡張機能の外で実行中です。プレビュー・コピー・ダウンロードのみ利用できます。"
+  },
+  "menuOpenSidebar": {
+    "message": "SinDrawer を開く"
+  },
+  "errorAppsScript": {
+    "message": "Apps Script でプレゼンテーションを更新できませんでした。"
   }
 }
