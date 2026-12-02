@@ -97,11 +97,7 @@ Either create a new presentation with a bound script:
 pnpm exec clasp create-script --type slides --title "SinDrawer" --rootDir distGas
 ```
 
-or use an existing presentation: open it, choose **Extensions → Apps Script**, copy the **Script ID** from **Project Settings**, and create `.clasp.json` in the repository root:
-
-```json
-{ "scriptId": "YOUR_SCRIPT_ID", "rootDir": "distGas" }
-```
+or use an existing presentation as described in [Adding SinDrawer to an existing presentation](#adding-sindrawer-to-an-existing-presentation).
 
 ### 3. Build and push
 
@@ -111,7 +107,7 @@ pnpm push:gas
 
 This builds `distGas/` (`Code.js`, `Sidebar.html`, `appsscript.json`) and uploads it, replacing the project's files.
 
-Without clasp, you can also paste the files by hand: run `pnpm build:gas`, then in the Apps Script editor replace `Code.gs` with `distGas/Code.js`, add an HTML file named `Sidebar` with `distGas/Sidebar.html`, and (with **Show "appsscript.json"** turned on in Project Settings) replace the manifest with `distGas/appsscript.json`.
+Without clasp, you can also paste the files by hand; see [Paste by hand](#2b-paste-by-hand-no-clasp).
 
 ### 4. Use it
 
@@ -120,7 +116,55 @@ Without clasp, you can also paste the files by hand: run `pnpm build:gas`, then 
    If Google shows "Google hasn't verified this app", choose **Advanced → Go to (project name)**; it is your own script.
 3. Adjust the look, then press **Apply to this slide** or **Apply to all N slides**. The sidebar follows the slide you select in the editor.
 
-To use it in other presentations, either repeat step 2 for each one, or deploy the project as an editor add-on test deployment (**Deploy → Test deployments** in the Apps Script editor).
+To use it in other presentations, either follow [Adding SinDrawer to an existing presentation](#adding-sindrawer-to-an-existing-presentation) for each one, or deploy the project as an editor add-on test deployment (**Deploy → Test deployments** in the Apps Script editor).
+
+### Adding SinDrawer to an existing presentation
+
+Use these steps for a presentation you already have, such as a talk you are working on. SinDrawer lives in that presentation's own Apps Script project, so repeat them for each presentation.
+
+> **Before you start:** if the presentation already has Apps Script code (**Extensions → Apps Script** shows anything besides an empty `myFunction`), `pnpm push:gas` replaces all of it, and pasting by hand clashes with any existing `onOpen`. Use a copy of the presentation, or merge the code by hand.
+
+#### 1. Create the presentation's script project and get its ID
+
+1. Open the presentation in Google Slides.
+2. Choose **Extensions → Apps Script**. A new tab opens with a script project bound to this presentation.
+3. Optional: click the title **Untitled project** and rename it to `SinDrawer`. The name becomes the submenu under **Extensions**.
+4. Open **Project Settings** (gear icon) and copy the **Script ID**.
+
+#### 2a. Upload with clasp (recommended)
+
+Requires the one-time [clasp connection](#1-connect-clasp-one-time).
+
+1. Create or edit `.clasp.json` in the repository root and set the ID you copied:
+
+   ```json
+   { "scriptId": "PASTE_THE_SCRIPT_ID", "rootDir": "distGas" }
+   ```
+
+2. Build and upload:
+
+   ```sh
+   pnpm push:gas
+   ```
+
+   If clasp asks whether to overwrite the manifest, answer **yes**.
+
+`.clasp.json` points at one presentation at a time; change `scriptId` to switch to another.
+
+#### 2b. Paste by hand (no clasp)
+
+1. Run `pnpm build:gas` to produce `distGas/`.
+2. In the Apps Script editor, open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**.
+3. In **Editor**, replace the content of `Code.gs` with `distGas/Code.js`.
+4. Click **+ → HTML**, name the file `Sidebar` (the editor adds `.html`), and replace its content with `distGas/Sidebar.html`.
+5. Replace the content of `appsscript.json` with `distGas/appsscript.json`.
+6. Save (Ctrl+S).
+
+#### 3. Open it in the presentation
+
+1. Go back to the presentation tab and reload it.
+2. Choose **Extensions → SinDrawer** (or your project's name) **→ Open SinDrawer**.
+3. Authorize the script the first time, then apply backgrounds as in [Use it](#4-use-it).
 
 ## Running for the second time and later
 
