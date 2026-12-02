@@ -1,6 +1,6 @@
 // Persists popup preferences in chrome.storage.local, or localStorage outside the extension.
 import { normalizeSettings, type Settings } from "../../Core/Settings"
-import type { PreferenceLanguage } from "./Translator"
+import type { PreferenceLanguage } from "../../Shared/Translator"
 
 /** Everything the popup remembers between sessions. */
 export interface Preferences {

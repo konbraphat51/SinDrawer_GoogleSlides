@@ -196,4 +196,4 @@ sequenceDiagram
 
 ## ローカライズ
 
-`Public/_locales/{en,ja}/messages.json` が UI テキストの唯一の定義元です。Chrome は拡張機能の名前と説明に、これらのファイルを使います。ポップアップは `Translator` で両方のファイルをバンドルしており、拡張機能を再読み込みせずに言語を切り替えられます。`Tests/Popup/Translator.test.ts` で両カタログのキーが一致することを確認しています。
+`Public/_locales/{en,ja}/messages.json` が UI テキストの唯一の定義元です。Chrome は拡張機能の名前と説明に、これらのファイルを使います。ポップアップは `Translator` で両方のファイルをバンドルしており、拡張機能を再読み込みせずに言語を切り替えられます。`Tests/Shared/Translator.test.ts` で両カタログのキーが一致することを確認しています。

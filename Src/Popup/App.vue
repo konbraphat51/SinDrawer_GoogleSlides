@@ -75,7 +75,7 @@ import type { BridgeExtension } from "./Services/BridgeExtension"
 import * as ExporterImage from "./Services/ExporterImage"
 import { KEY_TRANSLATOR } from "./Services/InjectionTranslator"
 import { normalizePreferences, RepositoryPreferences } from "./Services/RepositoryPreferences"
-import { resolveLanguage, Translator, type KeyMessage } from "./Services/Translator"
+import { resolveLanguage, Translator, type KeyMessage } from "../Shared/Translator"
 
 const RATIO_ASPECT_DEFAULT = 16 / 9
 

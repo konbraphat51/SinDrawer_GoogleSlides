@@ -17,7 +17,7 @@
 import { defineComponent, type PropType } from "vue"
 import { PLACEMENTS, type Placement } from "../../Core/Placement"
 import { useTranslate } from "../Services/InjectionTranslator"
-import type { KeyMessage } from "../Services/Translator"
+import type { KeyMessage } from "../../Shared/Translator"
 
 const KEYS_LABEL: Record<Placement, KeyMessage> = {
   rightFill: "placementRightFill",

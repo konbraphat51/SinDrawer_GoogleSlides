@@ -16,7 +16,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from "vue"
 import { useTranslate } from "../Services/InjectionTranslator"
-import { LANGUAGES, NAMES_LANGUAGE, type PreferenceLanguage } from "../Services/Translator"
+import { LANGUAGES, NAMES_LANGUAGE, type PreferenceLanguage } from "../../Shared/Translator"
 
 export default defineComponent({
   name: "SelectLanguage",

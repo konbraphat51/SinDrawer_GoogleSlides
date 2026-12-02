@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest"
 import messagesEn from "../../Public/_locales/en/messages.json"
 import messagesJa from "../../Public/_locales/ja/messages.json"
-import { resolveLanguage, Translator } from "../../Src/Popup/Services/Translator"
+import { resolveLanguage, Translator } from "../../Src/Shared/Translator"
 
 describe("locale catalogs", () => {
   it("define the same keys in English and Japanese", () => {

@@ -196,4 +196,4 @@ If any upload fails, the remaining uploads are allowed to finish (`Promise.allSe
 
 ## Localization
 
-`Public/_locales/{en,ja}/messages.json` are the single source of text. Chrome uses them for the extension name and description. The popup bundles both files through `Translator`, so the language can be switched at runtime without reloading the extension. `Tests/Popup/Translator.test.ts` makes sure both catalogs have the same keys.
+`Public/_locales/{en,ja}/messages.json` are the single source of text. Chrome uses them for the extension name and description. The popup bundles both files through `Translator`, so the language can be switched at runtime without reloading the extension. `Tests/Shared/Translator.test.ts` makes sure both catalogs have the same keys.

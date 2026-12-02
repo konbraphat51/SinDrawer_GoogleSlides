@@ -1,6 +1,6 @@
 // Shares the active translator with every popup component through Vue's provide/inject.
 import { inject, type InjectionKey, type Ref } from "vue"
-import type { KeyMessage, Translator } from "./Translator"
+import type { KeyMessage, Translator } from "../../Shared/Translator"
 
 /** Injection key for the reactive translator provided by the root component. */
 export const KEY_TRANSLATOR: InjectionKey<Ref<Translator>> = Symbol("translator")
