@@ -9,6 +9,7 @@ function createFixture(known: Record<string, string> = {}, isPushFailing = false
     save: vi.fn(async (id: string, scriptId: string) => {
       saved[id] = scriptId
     }),
+    listPresentationIds: vi.fn(async () => Object.keys(saved)),
   }
   const clasp = {
     createProjectBound: vi.fn().mockResolvedValue("script-new"),

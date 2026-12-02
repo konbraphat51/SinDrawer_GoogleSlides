@@ -1,4 +1,4 @@
-// CLI entry of `pnpm attach:gas <URL or ID>...`: installs or updates SinDrawer in each presentation (run after build:gas).
+// CLI entry of `pnpm attach:gas <URL or ID>... | --all`: installs or updates SinDrawer in each presentation (run after build:gas).
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
@@ -8,7 +8,7 @@ import { parseTargetPresentation } from "./ParserTargetPresentation"
 import { RegistryProjectsFile } from "./RegistryProjects"
 
 const DIRECTORY_ROOT = fileURLToPath(new URL("../../", import.meta.url))
-const USAGE = "Usage: pnpm attach:gas <presentation URL or ID>... [--title <project title>] [--script-id <ID> (one presentation only)]"
+const USAGE = "Usage: pnpm attach:gas <presentation URL or ID>... [--title <project title>] [--script-id <ID> (one presentation only)]\n       pnpm attach:gas --all (update every presentation installed from this clone)"
 
 async function main(): Promise<void> {
   const { positionals, values } = parseArgs({
@@ -16,8 +16,10 @@ async function main(): Promise<void> {
     options: {
       title: { type: "string", default: "SinDrawer" },
       "script-id": { type: "string" },
+      all: { type: "boolean", default: false },
     },
   })
+  const registry = new RegistryProjectsFile(path.join(DIRECTORY_ROOT, "AppsScriptProjects.json"))
 
   const presentationIds = positionals.map((target) => {
     const id = parseTargetPresentation(target)
@@ -26,6 +28,9 @@ async function main(): Promise<void> {
     }
     return id
   })
+  if (values.all) {
+    presentationIds.push(...(await registry.listPresentationIds()))
+  }
   if (presentationIds.length === 0) {
     throw new Error(USAGE)
   }
@@ -34,7 +39,7 @@ async function main(): Promise<void> {
     throw new Error(`--script-id works with one presentation only.\n${USAGE}`)
   }
 
-  const attacher = new AttacherPresentation(new ClientClaspCli(path.join(DIRECTORY_ROOT, "node_modules/@google/clasp/build/src/index.js"), path.join(DIRECTORY_ROOT, "distGas")), new RegistryProjectsFile(path.join(DIRECTORY_ROOT, "AppsScriptProjects.json")), values.title)
+  const attacher = new AttacherPresentation(new ClientClaspCli(path.join(DIRECTORY_ROOT, "node_modules/@google/clasp/build/src/index.js"), path.join(DIRECTORY_ROOT, "distGas")), registry, values.title)
 
   // one at a time so clasp output and any sign-in prompt stay readable
   for (const presentationId of presentationIds) {

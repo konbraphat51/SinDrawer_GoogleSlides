@@ -34,5 +34,6 @@ describe("RegistryProjectsFile", () => {
 
     expect(await registry.find("a")).toBe("script-a2")
     expect(JSON.parse(await readFile(pathFile, "utf-8"))).toEqual({ a: "script-a2", b: "script-b" })
+    expect(await registry.listPresentationIds()).toEqual(["a", "b"])
   })
 })

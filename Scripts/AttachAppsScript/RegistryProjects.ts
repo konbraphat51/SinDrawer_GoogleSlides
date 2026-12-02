@@ -16,6 +16,8 @@ export interface RegistryProjects {
    * @param scriptId - Bound script ID.
    */
   save(presentationId: string, scriptId: string): Promise<void>
+  /** Returns the IDs of every recorded presentation. */
+  listPresentationIds(): Promise<string[]>
 }
 
 /** Registry stored as a JSON object in a local, git-ignored file. */
@@ -33,6 +35,10 @@ export class RegistryProjectsFile implements RegistryProjects {
     const entries = await this.readAll()
     entries[presentationId] = scriptId
     await writeFile(this.pathFile, `${JSON.stringify(entries, null, 2)}\n`)
+  }
+
+  async listPresentationIds(): Promise<string[]> {
+    return Object.keys(await this.readAll())
   }
 
   private async readAll(): Promise<Record<string, string>> {
