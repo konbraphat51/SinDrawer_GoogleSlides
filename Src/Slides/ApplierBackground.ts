@@ -1,8 +1,8 @@
 // Orchestrates rendering, staging, and applying SinDrawer backgrounds to slides.
 import type { Size } from "../Core/Geometry"
 import { computeSizeOutput } from "../Core/Renderer"
-import { convertTextToSeed } from "../Core/Seed"
 import type { Settings } from "../Core/Settings"
+import { groupSlideIdsBySeed } from "../Shared/GroupingSeed"
 import type { RequestApply, ResultApply } from "../Shared/Messages"
 import type { ClientDrive, ImageStaged } from "./ClientDrive"
 import type { AssignmentBackground, ClientSlides } from "./ClientSlides"
@@ -53,17 +53,15 @@ export class ApplierBackground {
     const size = computeSizeOutput(request.settings.widthOutput, computeRatioAspect(presentation))
 
     // slides sharing a title share one image
-    const seedBySlideId = new Map<string, number>()
-    for (const slide of slidesTarget) {
-      const textSeed = request.textSeedOverride ?? extractTitleSlide(slide)
-      seedBySlideId.set(slide.objectId, convertTextToSeed(textSeed))
-    }
-    const seedsUnique = [...new Set(seedBySlideId.values())]
+    const slideIdsBySeed = groupSlideIdsBySeed(
+      slidesTarget.map((slide) => ({ objectId: slide.objectId, title: extractTitleSlide(slide) })),
+      request.textSeedOverride,
+    )
 
     const imagesStaged: ImageStaged[] = []
     try {
       const urlBySeed = new Map<number, string>()
-      await runConcurrently(seedsUnique, COUNT_UPLOAD_CONCURRENT, async (seed) => {
+      await runConcurrently([...slideIdsBySeed.keys()], COUNT_UPLOAD_CONCURRENT, async (seed) => {
         const png = await this.renderer.renderPng(request.settings, seed, size)
         const image = await this.clientDrive.stageImage(png, `SinDrawer-${seed}.png`)
         imagesStaged.push(image)
@@ -71,8 +69,10 @@ export class ApplierBackground {
       })
 
       const assignments: AssignmentBackground[] = []
-      for (const [slideId, seed] of seedBySlideId) {
-        assignments.push({ slideId, urlImage: urlBySeed.get(seed) ?? "" })
+      for (const [seed, slideIds] of slideIdsBySeed) {
+        for (const slideId of slideIds) {
+          assignments.push({ slideId, urlImage: urlBySeed.get(seed) ?? "" })
+        }
       }
       await this.clientSlides.setBackgrounds(location.presentationId, assignments)
     } finally {
@@ -80,7 +80,7 @@ export class ApplierBackground {
       await Promise.all(imagesStaged.map((image) => this.clientDrive.deleteFile(image.fileId)))
     }
 
-    return { countApplied: seedBySlideId.size }
+    return { countApplied: slidesTarget.length }
   }
 }
 
