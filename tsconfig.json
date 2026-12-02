@@ -17,5 +17,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["Src/**/*.ts", "Src/**/*.vue", "Tests/**/*.ts"]
+  "include": ["Src/**/*.ts", "Src/**/*.vue", "Tests/**/*.ts"],
+  "exclude": ["Tests/Scripts/**"]
 }
