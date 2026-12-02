@@ -12,9 +12,7 @@ export interface SpecSlide {
 /** Creates a fake slide whose background records setPictureFill calls. */
 export function createSlideFake(spec: SpecSlide) {
   const background = { setPictureFill: vi.fn() }
-  const shapes = [
-    { getPlaceholderType: () => "BODY", getText: () => ({ asString: () => "body text" }) },
-  ]
+  const shapes = [{ getPlaceholderType: () => "BODY", getText: () => ({ asString: () => "body text" }) }]
   if (spec.title !== undefined) {
     shapes.push({
       getPlaceholderType: () => spec.placeholderType ?? "TITLE",
@@ -48,10 +46,7 @@ export function createPresentationFake(specs: SpecSlide[], slideIdSelected: stri
     getSlides: () => slides,
     getSlideById: (id: string) => slides.find((slide) => slide.getObjectId() === id) ?? null,
     getSelection: () => ({
-      getCurrentPage: () =>
-        slideSelected === undefined
-          ? null
-          : { getPageType: () => "SLIDE", asSlide: () => slideSelected },
+      getCurrentPage: () => (slideSelected === undefined ? null : { getPageType: () => "SLIDE", asSlide: () => slideSelected }),
     }),
   }
   return { presentation: presentation as unknown as GoogleAppsScript.Slides.Presentation, slides }

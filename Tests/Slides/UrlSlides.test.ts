@@ -4,9 +4,7 @@ import { parseUrlSlides } from "../../Src/Slides/UrlSlides"
 
 describe("parseUrlSlides", () => {
   it("reads presentation and slide IDs", () => {
-    expect(
-      parseUrlSlides("https://docs.google.com/presentation/d/abc-DEF_123/edit#slide=id.g2a_0_5"),
-    ).toEqual({ presentationId: "abc-DEF_123", slideId: "g2a_0_5" })
+    expect(parseUrlSlides("https://docs.google.com/presentation/d/abc-DEF_123/edit#slide=id.g2a_0_5")).toEqual({ presentationId: "abc-DEF_123", slideId: "g2a_0_5" })
   })
 
   it("handles multi-account URLs and missing fragments", () => {

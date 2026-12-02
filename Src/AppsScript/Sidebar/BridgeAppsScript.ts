@@ -43,11 +43,7 @@ export class BridgeAppsScript implements BridgeExtension {
       let countApplied = 0
       for (const [seed, slideIds] of slideIdsBySeed) {
         const png = await this.renderer.renderPng(request.settings, seed, size)
-        countApplied += await this.callServer(
-          "setBackgroundImage",
-          slideIds,
-          await encodeBlobToBase64(png),
-        )
+        countApplied += await this.callServer("setBackgroundImage", slideIds, await encodeBlobToBase64(png))
       }
       return { countApplied }
     })

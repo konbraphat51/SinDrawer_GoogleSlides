@@ -1,14 +1,7 @@
 <!-- Output resolution control. The height follows the slide aspect ratio. -->
 <template>
   <SectionPanel :title="translate('sectionOutput')">
-    <FieldNumber
-      :label="translate('labelWidthOutput')"
-      :model-value="settings.widthOutput"
-      :min="WIDTH_OUTPUT_MIN"
-      :max="WIDTH_OUTPUT_MAX"
-      :step="1"
-      @update:model-value="$emit('patch', { widthOutput: $event })"
-    />
+    <FieldNumber :label="translate('labelWidthOutput')" :model-value="settings.widthOutput" :min="WIDTH_OUTPUT_MIN" :max="WIDTH_OUTPUT_MAX" :step="1" @update:model-value="$emit('patch', { widthOutput: $event })" />
     <p class="hint">{{ settings.widthOutput }} × {{ heightOutput }} px</p>
   </SectionPanel>
 </template>

@@ -4,13 +4,7 @@
     <span class="field__label">{{ label }}</span>
     <span class="field__control">
       <code class="field__code">{{ modelValue }}</code>
-      <input
-        class="field__input"
-        type="color"
-        :value="modelValue"
-        :disabled="disabled"
-        @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-      />
+      <input class="field__input" type="color" :value="modelValue" :disabled="disabled" @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)" />
     </span>
   </label>
 </template>

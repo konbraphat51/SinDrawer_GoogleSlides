@@ -1,23 +1,11 @@
 <!-- Primary actions: apply to Slides, or export the image. -->
 <template>
   <div class="actions">
-    <button
-      class="button button--primary"
-      :disabled="!isApplyEnabled || isBusy"
-      @click="$emit('applyCurrent')"
-    >
+    <button class="button button--primary" :disabled="!isApplyEnabled || isBusy" @click="$emit('applyCurrent')">
       {{ translate("buttonApplyCurrent") }}
     </button>
-    <button
-      class="button"
-      :disabled="!isApplyEnabled || isBusy || countSlide < 2"
-      @click="$emit('applyAll')"
-    >
-      {{
-        countSlide > 0
-          ? translate("buttonApplyAll", [String(countSlide)])
-          : translate("buttonApplyAllUnknown")
-      }}
+    <button class="button" :disabled="!isApplyEnabled || isBusy || countSlide < 2" @click="$emit('applyAll')">
+      {{ countSlide > 0 ? translate("buttonApplyAll", [String(countSlide)]) : translate("buttonApplyAllUnknown") }}
     </button>
     <div class="actions__row">
       <button class="button button--quiet" :disabled="isBusy" @click="$emit('copy')">

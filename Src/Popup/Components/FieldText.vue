@@ -2,14 +2,7 @@
 <template>
   <label class="field">
     <span class="field__label">{{ label }}</span>
-    <input
-      class="field__input"
-      type="text"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-    />
+    <input class="field__input" type="text" :value="modelValue" :placeholder="placeholder" :disabled="disabled" @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)" />
   </label>
 </template>
 

@@ -47,11 +47,7 @@ export class HandlerMessage {
   private async applyBackground(request: RequestApply): Promise<ResultApply> {
     const location = await this.locateSlides()
     const clientApi = this.createClientApi(true)
-    const applier = new ApplierBackground(
-      new ClientSlides(clientApi),
-      new ClientDrive(clientApi),
-      this.dependencies.renderer,
-    )
+    const applier = new ApplierBackground(new ClientSlides(clientApi), new ClientDrive(clientApi), this.dependencies.renderer)
     return applier.apply(location, request)
   }
 

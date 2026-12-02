@@ -57,10 +57,7 @@ export class ClientGoogleApi {
     }
 
     if (!response.ok) {
-      throw new ErrorApplication(
-        "api",
-        `${init.method ?? "GET"} ${url} failed: ${response.status} ${await response.text()}`,
-      )
+      throw new ErrorApplication("api", `${init.method ?? "GET"} ${url} failed: ${response.status} ${await response.text()}`)
     }
     return response
   }

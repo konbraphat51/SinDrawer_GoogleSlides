@@ -3,10 +3,7 @@ import { fileURLToPath } from "node:url"
 import { defineConfig, type Plugin, type UserConfig } from "vite"
 import vue from "@vitejs/plugin-vue"
 import { viteSingleFile } from "vite-plugin-singlefile"
-import {
-  buildManifestAppsScript,
-  buildWrappersGlobal,
-} from "./BuildTools/ManifestAppsScriptBuilder.ts"
+import { buildManifestAppsScript, buildWrappersGlobal } from "./BuildTools/ManifestAppsScriptBuilder.ts"
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url))
 const outDir = `${projectRoot}/distGas`
@@ -16,9 +13,7 @@ function exposeExportsGlobally(): Plugin {
   return {
     name: "sindrawer-apps-script-globals",
     renderChunk(code, chunk) {
-      return chunk.isEntry
-        ? `${code}\n${buildWrappersGlobal(NAME_GLOBAL_SERVER, chunk.exports)}`
-        : null
+      return chunk.isEntry ? `${code}\n${buildWrappersGlobal(NAME_GLOBAL_SERVER, chunk.exports)}` : null
     },
     generateBundle() {
       this.emitFile({

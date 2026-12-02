@@ -14,10 +14,7 @@ export interface SlideSeedable {
  * @param slides - Target slides.
  * @param textSeedOverride - Seed text for every slide; null uses each slide's own title.
  */
-export function groupSlideIdsBySeed(
-  slides: readonly SlideSeedable[],
-  textSeedOverride: string | null,
-): Map<number, string[]> {
+export function groupSlideIdsBySeed(slides: readonly SlideSeedable[], textSeedOverride: string | null): Map<number, string[]> {
   const slideIdsBySeed = new Map<number, string[]>()
   for (const slide of slides) {
     const seed = convertTextToSeed(textSeedOverride ?? slide.title)

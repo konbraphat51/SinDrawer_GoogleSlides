@@ -14,10 +14,7 @@ export function buildManifestAppsScript(): ManifestAppsScript {
     timeZone: "Etc/UTC",
     runtimeVersion: "V8",
     exceptionLogging: "STACKDRIVER",
-    oauthScopes: [
-      "https://www.googleapis.com/auth/presentations.currentonly",
-      "https://www.googleapis.com/auth/script.container.ui",
-    ],
+    oauthScopes: ["https://www.googleapis.com/auth/presentations.currentonly", "https://www.googleapis.com/auth/script.container.ui"],
   }
 }
 
@@ -29,9 +26,5 @@ export function buildManifestAppsScript(): ManifestAppsScript {
  * @param namesExport - Exported function names.
  */
 export function buildWrappersGlobal(nameGlobal: string, namesExport: readonly string[]): string {
-  return namesExport
-    .map(
-      (name) => `function ${name}() {\n  return ${nameGlobal}.${name}.apply(this, arguments)\n}\n`,
-    )
-    .join("\n")
+  return namesExport.map((name) => `function ${name}() {\n  return ${nameGlobal}.${name}.apply(this, arguments)\n}\n`).join("\n")
 }

@@ -37,10 +37,7 @@ function renderPixels(size) {
       const sum = [0, 0, 0, 0]
       for (let sy = 0; sy < SUPERSAMPLING; sy++) {
         for (let sx = 0; sx < SUPERSAMPLING; sx++) {
-          const color = shadePoint(
-            (px + (sx + 0.5) / SUPERSAMPLING) / size,
-            (py + (sy + 0.5) / SUPERSAMPLING) / size,
-          )
+          const color = shadePoint((px + (sx + 0.5) / SUPERSAMPLING) / size, (py + (sy + 0.5) / SUPERSAMPLING) / size)
           // premultiply so transparent samples do not darken edges
           sum[0] += color[0] * color[3]
           sum[1] += color[1] * color[3]
@@ -89,12 +86,7 @@ function encodePng(size, pixels) {
   for (let y = 0; y < size; y++) {
     pixels.copy(rows, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4)
   }
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    buildChunk("IHDR", header),
-    buildChunk("IDAT", deflateSync(rows)),
-    buildChunk("IEND", Buffer.alloc(0)),
-  ])
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), buildChunk("IHDR", header), buildChunk("IDAT", deflateSync(rows)), buildChunk("IEND", Buffer.alloc(0))])
 }
 
 mkdirSync(directoryOutput, { recursive: true })

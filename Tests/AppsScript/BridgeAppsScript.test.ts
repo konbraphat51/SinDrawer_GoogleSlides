@@ -26,8 +26,7 @@ function createFixture(isSetFailing = false) {
       return slideIds.length
     }),
   }
-  const callServer = (async (name: keyof typeof server, ...args: unknown[]) =>
-    (server[name] as (...values: unknown[]) => unknown)(...args)) as CallerServer
+  const callServer = (async (name: keyof typeof server, ...args: unknown[]) => (server[name] as (...values: unknown[]) => unknown)(...args)) as CallerServer
   const renderer = {
     renderPng: vi.fn(async (_settings: unknown, seed: number) => new Blob([`png${seed}`])),
   }
@@ -51,14 +50,8 @@ describe("BridgeAppsScript", () => {
       width: 1920,
       height: 960,
     })
-    expect(server.setBackgroundImage).toHaveBeenCalledWith(
-      ["s1", "s3"],
-      btoa(`png${convertTextToSeed("Intro")}`),
-    )
-    expect(server.setBackgroundImage).toHaveBeenCalledWith(
-      ["s2"],
-      btoa(`png${convertTextToSeed("Method")}`),
-    )
+    expect(server.setBackgroundImage).toHaveBeenCalledWith(["s1", "s3"], btoa(`png${convertTextToSeed("Intro")}`))
+    expect(server.setBackgroundImage).toHaveBeenCalledWith(["s2"], btoa(`png${convertTextToSeed("Method")}`))
   })
 
   it("reports server failures as appsScript errors", async () => {

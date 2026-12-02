@@ -37,10 +37,7 @@ export class ClientDrive {
     } catch (error) {
       await this.deleteFile(fileId)
       // Workspace admins can forbid sharing outside the organization
-      throw new ErrorApplication(
-        "sharingBlocked",
-        error instanceof Error ? error.message : String(error),
-      )
+      throw new ErrorApplication("sharingBlocked", error instanceof Error ? error.message : String(error))
     }
 
     return { fileId, url: `https://drive.google.com/uc?export=download&id=${fileId}` }
@@ -62,12 +59,7 @@ export class ClientDrive {
   private uploadPng(image: Blob, name: string): Promise<{ id: string }> {
     const boundary = `sindrawer${crypto.randomUUID()}`
     const metadata = JSON.stringify({ name, mimeType: "image/png" })
-    const body = new Blob([
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`,
-      `--${boundary}\r\nContent-Type: image/png\r\n\r\n`,
-      image,
-      `\r\n--${boundary}--`,
-    ])
+    const body = new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`, `--${boundary}\r\nContent-Type: image/png\r\n\r\n`, image, `\r\n--${boundary}--`])
 
     return this.clientApi.requestJson<{ id: string }>(URL_UPLOAD, {
       method: "POST",

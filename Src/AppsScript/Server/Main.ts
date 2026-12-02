@@ -14,10 +14,7 @@ function createTranslator(): Translator {
 
 /** Adds the SinDrawer item to the Extensions menu when the presentation opens; needs no document access. */
 export function onOpen(): void {
-  SlidesApp.getUi()
-    .createAddonMenu()
-    .addItem(createTranslator().translate("menuOpenSidebar"), "showSidebar")
-    .addToUi()
+  SlidesApp.getUi().createAddonMenu().addItem(createTranslator().translate("menuOpenSidebar"), "showSidebar").addToUi()
 }
 
 /** Adds the menu right after installation as an add-on, when onOpen has not run yet. */
@@ -27,9 +24,7 @@ export function onInstall(): void {
 
 /** Opens the SinDrawer sidebar next to the slide editor. */
 export function showSidebar(): void {
-  const html = HtmlService.createHtmlOutputFromFile(NAME_FILE_SIDEBAR).setTitle(
-    createTranslator().translate("extensionName"),
-  )
+  const html = HtmlService.createHtmlOutputFromFile(NAME_FILE_SIDEBAR).setTitle(createTranslator().translate("extensionName"))
   SlidesApp.getUi().showSidebar(html)
 }
 
@@ -43,10 +38,7 @@ export function getContextSlide(): ContextSlide {
  * @param scope - The selected slide or every slide.
  */
 export function listSlidesTarget(scope: ScopeApply): TargetsApply {
-  return ReaderPresentation.listSlidesTarget(
-    SlidesApp.getActivePresentation(),
-    scope === "all" ? "all" : "current",
-  )
+  return ReaderPresentation.listSlidesTarget(SlidesApp.getActivePresentation(), scope === "all" ? "all" : "current")
 }
 
 /**
@@ -56,16 +48,8 @@ export function listSlidesTarget(scope: ScopeApply): TargetsApply {
  */
 export function setBackgroundImage(slideIds: string[], pngBase64: string): number {
   const valid = SetterBackground.validateArgumentsBackground(slideIds, pngBase64)
-  const image = Utilities.newBlob(
-    Utilities.base64Decode(valid.pngBase64),
-    "image/png",
-    "SinDrawer.png",
-  )
-  return SetterBackground.setBackgroundImage(
-    SlidesApp.getActivePresentation(),
-    valid.slideIds,
-    image,
-  )
+  const image = Utilities.newBlob(Utilities.base64Decode(valid.pngBase64), "image/png", "SinDrawer.png")
+  return SetterBackground.setBackgroundImage(SlidesApp.getActivePresentation(), valid.slideIds, image)
 }
 
 // compile-time check that the exports match what the sidebar expects

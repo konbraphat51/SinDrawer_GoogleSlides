@@ -1,9 +1,6 @@
 // Verifies input validation and background assignment of the Apps Script server.
 import { describe, expect, it } from "vitest"
-import {
-  setBackgroundImage,
-  validateArgumentsBackground,
-} from "../../Src/AppsScript/Server/SetterBackground"
+import { setBackgroundImage, validateArgumentsBackground } from "../../Src/AppsScript/Server/SetterBackground"
 import { createPresentationFake } from "./FakeSlidesApp"
 
 const IMAGE = {} as GoogleAppsScript.Base.BlobSource
@@ -30,10 +27,7 @@ describe("validateArgumentsBackground", () => {
 
 describe("setBackgroundImage", () => {
   it("sets the image on every listed slide", () => {
-    const { presentation, slides } = createPresentationFake(
-      [{ objectId: "s1" }, { objectId: "s2" }, { objectId: "s3" }],
-      null,
-    )
+    const { presentation, slides } = createPresentationFake([{ objectId: "s1" }, { objectId: "s2" }, { objectId: "s3" }], null)
 
     expect(setBackgroundImage(presentation, ["s1", "s3"], IMAGE)).toBe(2)
     expect(slides[0]?.background.setPictureFill).toHaveBeenCalledWith(IMAGE)

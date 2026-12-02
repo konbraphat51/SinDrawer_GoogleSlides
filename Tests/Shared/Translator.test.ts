@@ -13,9 +13,7 @@ describe("locale catalogs", () => {
 describe("Translator", () => {
   it("substitutes placeholders", () => {
     expect(new Translator("en").translate("statusApplied", ["3"])).toBe("Applied to 3 slide(s).")
-    expect(new Translator("ja").translate("statusApplied", ["3"])).toBe(
-      "3 枚のスライドに適用しました。",
-    )
+    expect(new Translator("ja").translate("statusApplied", ["3"])).toBe("3 枚のスライドに適用しました。")
   })
 
   it("returns plain messages", () => {

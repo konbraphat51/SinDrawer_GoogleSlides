@@ -2,10 +2,7 @@
 <template>
   <label class="field">
     <span>{{ translate("labelPlacement") }}</span>
-    <select
-      :value="modelValue"
-      @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value as Placement)"
-    >
+    <select :value="modelValue" @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value as Placement)">
       <option v-for="placement in placements" :key="placement" :value="placement">
         {{ translate(KEYS_LABEL[placement]) }}
       </option>

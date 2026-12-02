@@ -3,11 +3,7 @@ import { describe, expect, it } from "vitest"
 import { buildContextSlide, listSlidesTarget } from "../../Src/AppsScript/Server/ReaderPresentation"
 import { createPresentationFake } from "./FakeSlidesApp"
 
-const SPECS = [
-  { objectId: "s1", title: "  Intro\n" },
-  { objectId: "s2", title: "Method", placeholderType: "CENTERED_TITLE" as const },
-  { objectId: "s3" },
-]
+const SPECS = [{ objectId: "s1", title: "  Intro\n" }, { objectId: "s2", title: "Method", placeholderType: "CENTERED_TITLE" as const }, { objectId: "s3" }]
 
 describe("ReaderPresentation", () => {
   it("builds the context from the selected slide", () => {
@@ -50,8 +46,6 @@ describe("ReaderPresentation", () => {
   it("lists only the selected slide for the current scope", () => {
     const { presentation } = createPresentationFake(SPECS, "s3")
 
-    expect(listSlidesTarget(presentation, "current").slides).toEqual([
-      { objectId: "s3", title: "" },
-    ])
+    expect(listSlidesTarget(presentation, "current").slides).toEqual([{ objectId: "s3", title: "" }])
   })
 })

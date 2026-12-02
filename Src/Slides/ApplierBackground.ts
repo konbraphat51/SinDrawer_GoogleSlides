@@ -46,10 +46,7 @@ export class ApplierBackground {
    */
   async apply(location: LocationSlides, request: RequestApply): Promise<ResultApply> {
     const presentation = await this.clientSlides.getPresentation(location.presentationId)
-    const slidesTarget =
-      request.scope === "all"
-        ? (presentation.slides ?? [])
-        : [findSlideCurrent(presentation, location.slideId)]
+    const slidesTarget = request.scope === "all" ? (presentation.slides ?? []) : [findSlideCurrent(presentation, location.slideId)]
     const size = computeSizeOutput(request.settings.widthOutput, computeRatioAspect(presentation))
 
     // slides sharing a title share one image
@@ -84,11 +81,7 @@ export class ApplierBackground {
   }
 }
 
-async function runConcurrently<T>(
-  items: readonly T[],
-  countConcurrent: number,
-  task: (item: T) => Promise<void>,
-): Promise<void> {
+async function runConcurrently<T>(items: readonly T[], countConcurrent: number, task: (item: T) => Promise<void>): Promise<void> {
   let indexNext = 0
   const runWorker = async (): Promise<void> => {
     while (indexNext < items.length) {

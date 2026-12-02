@@ -33,8 +33,7 @@ export class Waveform {
     for (let i = 0; i < parameters.count; i++) {
       // argument evaluation order matters for reproducibility: amplitude, velocity, phase
       const amplitude = random.nextFloat() * parameters.amplitudeWidth + parameters.amplitudeMin
-      const velocityAngular =
-        random.nextFloat() * parameters.velocityAngularWidth + parameters.velocityAngularMin
+      const velocityAngular = random.nextFloat() * parameters.velocityAngularWidth + parameters.velocityAngularMin
       const phase = random.nextFloat() * parameters.phaseShiftMax
       sinusoids.push(new Sinusoid(amplitude, velocityAngular, phase))
     }

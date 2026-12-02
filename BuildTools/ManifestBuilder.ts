@@ -11,10 +11,7 @@ export interface ManifestOptions {
 }
 
 /** OAuth scopes needed to edit slide backgrounds and stage images in Drive. */
-export const OAUTH_SCOPES = [
-  "https://www.googleapis.com/auth/presentations",
-  "https://www.googleapis.com/auth/drive.file",
-]
+export const OAUTH_SCOPES = ["https://www.googleapis.com/auth/presentations", "https://www.googleapis.com/auth/drive.file"]
 
 /**
  * Creates the Manifest V3 object for the extension.
@@ -39,11 +36,7 @@ export function buildManifest(options: ManifestOptions): Record<string, unknown>
       type: "module",
     },
     permissions: ["identity", "storage"],
-    host_permissions: [
-      "https://docs.google.com/presentation/*",
-      "https://slides.googleapis.com/*",
-      "https://www.googleapis.com/*",
-    ],
+    host_permissions: ["https://docs.google.com/presentation/*", "https://slides.googleapis.com/*", "https://www.googleapis.com/*"],
     oauth2: {
       client_id: options.oauthClientId || "UNCONFIGURED.apps.googleusercontent.com",
       scopes: OAUTH_SCOPES,

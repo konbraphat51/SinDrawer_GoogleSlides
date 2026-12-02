@@ -12,22 +12,11 @@ const PATTERN_BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
  * @param slideIds - Expected to be a non-empty array of strings.
  * @param pngBase64 - Expected to be a base64 string within the Slides size limit.
  */
-export function validateArgumentsBackground(
-  slideIds: unknown,
-  pngBase64: unknown,
-): { slideIds: string[]; pngBase64: string } {
-  if (
-    !Array.isArray(slideIds) ||
-    slideIds.length === 0 ||
-    !slideIds.every((id) => typeof id === "string")
-  ) {
+export function validateArgumentsBackground(slideIds: unknown, pngBase64: unknown): { slideIds: string[]; pngBase64: string } {
+  if (!Array.isArray(slideIds) || slideIds.length === 0 || !slideIds.every((id) => typeof id === "string")) {
     throw new Error("slideIds must be a non-empty array of strings.")
   }
-  if (
-    typeof pngBase64 !== "string" ||
-    pngBase64.length > LENGTH_BASE64_MAX ||
-    !PATTERN_BASE64.test(pngBase64)
-  ) {
+  if (typeof pngBase64 !== "string" || pngBase64.length > LENGTH_BASE64_MAX || !PATTERN_BASE64.test(pngBase64)) {
     throw new Error("pngBase64 must be base64 data under 50 MB.")
   }
   return { slideIds: slideIds as string[], pngBase64 }
@@ -41,11 +30,7 @@ export function validateArgumentsBackground(
  * @param image - PNG image.
  * @returns Number of slides updated.
  */
-export function setBackgroundImage(
-  presentation: Presentation,
-  slideIds: readonly string[],
-  image: BlobSource,
-): number {
+export function setBackgroundImage(presentation: Presentation, slideIds: readonly string[], image: BlobSource): number {
   // resolve every slide first so a stale ID changes nothing
   const slides = slideIds.map((slideId) => {
     const slide = presentation.getSlideById(slideId)

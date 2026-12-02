@@ -2,15 +2,7 @@
 <template>
   <label class="field">
     <span class="field__label">{{ label }}</span>
-    <input
-      class="field__input"
-      type="number"
-      :value="formatValue(modelValue)"
-      :min="min"
-      :max="max"
-      :step="step"
-      @change="commitValue"
-    />
+    <input class="field__input" type="number" :value="formatValue(modelValue)" :min="min" :max="max" :step="step" @change="commitValue" />
   </label>
 </template>
 

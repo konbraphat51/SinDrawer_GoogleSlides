@@ -9,33 +9,13 @@
 
     <CanvasPreview :settings="preferences.settings" :seed="seed" :ratio-aspect="ratioAspect" />
 
-    <MessageStatus
-      :status="status"
-      :is-connect-visible="codeErrorContext === 'notAuthorized' && !isBusy"
-      @connect="refreshContext(true)"
-    />
+    <MessageStatus :status="status" :is-connect-visible="codeErrorContext === 'notAuthorized' && !isBusy" @connect="refreshContext(true)" />
 
-    <ButtonsAction
-      :is-apply-enabled="context !== null"
-      :is-busy="isBusy"
-      :count-slide="context?.countSlide ?? 0"
-      @apply-current="applyBackground('current')"
-      @apply-all="applyBackground('all')"
-      @copy="copyImage"
-      @download="downloadImage"
-    />
+    <ButtonsAction :is-apply-enabled="context !== null" :is-busy="isBusy" :count-slide="context?.countSlide ?? 0" @apply-current="applyBackground('current')" @apply-all="applyBackground('all')" @copy="copyImage" @download="downloadImage" />
 
-    <PanelSeed
-      v-model:is-using-slide-title="preferences.isUsingSlideTitle"
-      v-model:text-seed-custom="preferences.textSeedCustom"
-      :context="context"
-    />
+    <PanelSeed v-model:is-using-slide-title="preferences.isUsingSlideTitle" v-model:text-seed-custom="preferences.textSeedCustom" :context="context" />
     <PanelAppearance :settings="preferences.settings" @patch="patchSettings" />
-    <PanelOutput
-      :settings="preferences.settings"
-      :ratio-aspect="ratioAspect"
-      @patch="patchSettings"
-    />
+    <PanelOutput :settings="preferences.settings" :ratio-aspect="ratioAspect" @patch="patchSettings" />
 
     <footer class="app__footer">
       <button class="button button--link" @click="resetSettings">
@@ -46,17 +26,7 @@
 </template>
 
 <script lang="ts">
-import {
-  computed,
-  defineComponent,
-  onMounted,
-  onUnmounted,
-  provide,
-  reactive,
-  ref,
-  watch,
-  type PropType,
-} from "vue"
+import { computed, defineComponent, onMounted, onUnmounted, provide, reactive, ref, watch, type PropType } from "vue"
 import { computeSizeOutput } from "../Core/Renderer"
 import { convertTextToSeed } from "../Core/Seed"
 import { normalizeSettings, type Settings } from "../Core/Settings"
@@ -87,9 +57,7 @@ interface StatusKeyed {
 }
 
 function getLanguageBrowser(): string {
-  return typeof chrome !== "undefined" && chrome.i18n?.getUILanguage
-    ? chrome.i18n.getUILanguage()
-    : navigator.language
+  return typeof chrome !== "undefined" && chrome.i18n?.getUILanguage ? chrome.i18n.getUILanguage() : navigator.language
 }
 
 export default defineComponent({
@@ -121,12 +89,9 @@ export default defineComponent({
     const isBusy = ref(false)
     const isLoaded = ref(false)
 
-    const translator = computed(
-      () => new Translator(resolveLanguage(preferences.preferenceLanguage, getLanguageBrowser())),
-    )
+    const translator = computed(() => new Translator(resolveLanguage(preferences.preferenceLanguage, getLanguageBrowser())))
     provide(KEY_TRANSLATOR, translator)
-    const translate = (key: KeyMessage, substitutions?: readonly string[]): string =>
-      translator.value.translate(key, substitutions)
+    const translate = (key: KeyMessage, substitutions?: readonly string[]): string => translator.value.translate(key, substitutions)
 
     const status = computed<Status | null>(() =>
       statusKeyed.value === null
@@ -138,14 +103,8 @@ export default defineComponent({
     )
 
     // slide titles can only be used once the presentation has been read
-    const isUsingTitleEffective = computed(
-      () => preferences.isUsingSlideTitle && context.value !== null,
-    )
-    const textSeed = computed(() =>
-      isUsingTitleEffective.value
-        ? (context.value?.titleCurrent ?? "")
-        : preferences.textSeedCustom,
-    )
+    const isUsingTitleEffective = computed(() => preferences.isUsingSlideTitle && context.value !== null)
+    const textSeed = computed(() => (isUsingTitleEffective.value ? (context.value?.titleCurrent ?? "") : preferences.textSeedCustom))
     const seed = computed(() => convertTextToSeed(textSeed.value))
     const ratioAspect = computed(() => context.value?.ratioAspect ?? RATIO_ASPECT_DEFAULT)
 
@@ -207,11 +166,7 @@ export default defineComponent({
     }
 
     async function renderPng(): Promise<Blob> {
-      return renderer.renderPng(
-        preferences.settings,
-        seed.value,
-        computeSizeOutput(preferences.settings.widthOutput, ratioAspect.value),
-      )
+      return renderer.renderPng(preferences.settings, seed.value, computeSizeOutput(preferences.settings.widthOutput, ratioAspect.value))
     }
 
     async function copyImage(): Promise<void> {

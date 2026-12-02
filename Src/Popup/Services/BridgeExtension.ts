@@ -1,12 +1,5 @@
 // UI-side access to the host (service worker or Apps Script), with a standalone fallback for debugging.
-import type {
-  ContextSlide,
-  MapResponse,
-  Message,
-  RequestApply,
-  Response,
-  ResultApply,
-} from "../../Shared/Messages"
+import type { ContextSlide, MapResponse, Message, RequestApply, Response, ResultApply } from "../../Shared/Messages"
 
 /** Operations the UI delegates to its host. */
 export interface BridgeExtension {
