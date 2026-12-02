@@ -1,4 +1,4 @@
-// Popup-side access to the service worker, with a standalone fallback for debugging outside the extension.
+// UI-side access to the host (service worker or Apps Script), with a standalone fallback for debugging.
 import type {
   ContextSlide,
   MapResponse,
@@ -8,10 +8,12 @@ import type {
   ResultApply,
 } from "../../Shared/Messages"
 
-/** Operations the popup delegates to the service worker. */
+/** Operations the UI delegates to its host. */
 export interface BridgeExtension {
   /** False when running as a plain web page, where only preview and export work. */
   readonly isAvailable: boolean
+  /** Interval for re-reading the slide context, or null when the UI is reopened per use. */
+  readonly intervalPollContextMs: number | null
   /**
    * Reads the presentation open in the active tab.
    *
@@ -29,6 +31,8 @@ export interface BridgeExtension {
 /** Bridge that talks to the service worker via chrome.runtime messaging. */
 export class BridgeChrome implements BridgeExtension {
   readonly isAvailable = true
+  // the popup closes whenever the user goes back to the editor
+  readonly intervalPollContextMs = null
 
   fetchContextSlide(isInteractive: boolean): Promise<Response<ContextSlide>> {
     return this.send({ type: "fetchContextSlide", isInteractive })
@@ -53,6 +57,7 @@ export class BridgeChrome implements BridgeExtension {
 /** Bridge used when the popup page is opened directly in a browser (e.g. the Vite dev server). */
 export class BridgeStandalone implements BridgeExtension {
   readonly isAvailable = false
+  readonly intervalPollContextMs = null
 
   async fetchContextSlide(): Promise<Response<ContextSlide>> {
     return { ok: false, error: { code: "notSlides", detail: "Standalone mode" } }

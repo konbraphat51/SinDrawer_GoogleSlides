@@ -1,8 +1,8 @@
-<!-- Root of the popup: owns preferences and slide context, and wires the panels to the service worker. -->
+<!-- Root of the UI (extension popup or Slides sidebar): owns preferences and slide context, and wires the panels to the host bridge. -->
 <template>
   <main class="app">
     <header class="app__header">
-      <img class="app__logo" src="/Icons/Icon32.png" alt="" />
+      <img class="app__logo" :src="urlLogo" alt="" />
       <h1 class="app__title">SinDrawer</h1>
       <SelectLanguage v-model="preferences.preferenceLanguage" />
     </header>
@@ -46,7 +46,17 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, provide, reactive, ref, watch } from "vue"
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  onUnmounted,
+  provide,
+  reactive,
+  ref,
+  watch,
+  type PropType,
+} from "vue"
 import { computeSizeOutput } from "../Core/Renderer"
 import { convertTextToSeed } from "../Core/Seed"
 import { normalizeSettings, type Settings } from "../Core/Settings"
@@ -61,7 +71,7 @@ import PanelSeed from "./Components/PanelSeed.vue"
 import SelectLanguage from "./Components/SelectLanguage.vue"
 import { KEYS_ERROR } from "./Models/KeysError"
 import type { Status } from "./Models/Status"
-import { createBridge } from "./Services/BridgeExtension"
+import type { BridgeExtension } from "./Services/BridgeExtension"
 import * as ExporterImage from "./Services/ExporterImage"
 import { KEY_TRANSLATOR } from "./Services/InjectionTranslator"
 import { normalizePreferences, RepositoryPreferences } from "./Services/RepositoryPreferences"
@@ -93,8 +103,14 @@ export default defineComponent({
     PanelSeed,
     SelectLanguage,
   },
-  setup() {
-    const bridge = createBridge()
+  props: {
+    /** Host the UI runs in (Chrome extension, Apps Script sidebar, or standalone page). */
+    bridge: { type: Object as PropType<BridgeExtension>, required: true },
+    /** Logo image URL; hosts without static files pass a data URL. */
+    urlLogo: { type: String, default: "/Icons/Icon32.png" },
+  },
+  setup(props) {
+    const bridge = props.bridge
     const repository = new RepositoryPreferences()
     const renderer = new RendererImageOffscreen()
 
@@ -138,21 +154,30 @@ export default defineComponent({
       statusKeyed.value = { kind: "error", key: KEYS_ERROR[error.code] }
     }
 
-    async function refreshContext(isInteractive: boolean): Promise<void> {
+    async function refreshContext(isInteractive: boolean, isQuiet = false): Promise<void> {
       if (!bridge.isAvailable) {
         statusKeyed.value = { kind: "info", key: "errorStandalone" }
         return
       }
 
-      isBusy.value = true
-      statusKeyed.value = { kind: "info", key: "statusLoading" }
+      if (!isQuiet) {
+        isBusy.value = true
+        statusKeyed.value = { kind: "info", key: "statusLoading" }
+      }
       const response = await bridge.fetchContextSlide(isInteractive)
-      isBusy.value = false
+      if (!isQuiet) {
+        isBusy.value = false
+      } else if (isBusy.value) {
+        // an action started meanwhile and owns the status line
+        return
+      }
 
       if (response.ok) {
         context.value = response.value
         codeErrorContext.value = null
-        statusKeyed.value = null
+        if (!isQuiet || statusKeyed.value?.kind === "error") {
+          statusKeyed.value = null
+        }
       } else {
         context.value = null
         codeErrorContext.value = response.error.code
@@ -220,11 +245,31 @@ export default defineComponent({
       { deep: true },
     )
 
+    // follow the slide the user selects in the editor when the host cannot notify changes
+    let isPolling = false
+    let idTimerPoll: ReturnType<typeof setInterval> | undefined
+    async function pollContext(): Promise<void> {
+      if (isPolling || isBusy.value || context.value === null) {
+        return
+      }
+      isPolling = true
+      try {
+        await refreshContext(false, true)
+      } finally {
+        isPolling = false
+      }
+    }
+
     onMounted(async () => {
       Object.assign(preferences, await repository.load())
       isLoaded.value = true
       await refreshContext(false)
+      if (bridge.intervalPollContextMs !== null) {
+        idTimerPoll = setInterval(() => void pollContext(), bridge.intervalPollContextMs)
+      }
     })
+
+    onUnmounted(() => clearInterval(idTimerPoll))
 
     return {
       preferences,
